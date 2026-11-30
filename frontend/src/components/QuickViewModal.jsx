@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { StoreContext } from "../context/StoreContext";
 import { money } from "./Layout";
-import { ANTEIKU_FALLBACK_IMAGE, imageOf } from "./ProductCard";
+import { categoryFallbackImage, imageOf } from "./ProductCard";
 
 export function QuickViewModal() {
   const { quickViewProduct, closeQuickView, addToCart } = useContext(StoreContext);
@@ -33,8 +33,12 @@ export function QuickViewModal() {
 
   if (!quickViewProduct) return null;
 
-  const images = quickViewProduct.productImages?.length
-    ? quickViewProduct.productImages
+  const fallbackImg = categoryFallbackImage(quickViewProduct);
+  const rawImages = quickViewProduct.productImages?.filter(
+    (img) => img.imageUrl && !img.imageUrl.startsWith("data:image/svg+xml")
+  );
+  const images = rawImages?.length
+    ? rawImages
     : [{ imageUrl: imageOf(quickViewProduct), altText: quickViewProduct.name }];
 
   const unavailable =
@@ -64,17 +68,17 @@ export function QuickViewModal() {
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-black/75 backdrop-blur-[2px] transition-opacity"
         onClick={closeQuickView}
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-3xl overflow-hidden border border-zinc-200 bg-white text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-md border border-[#E2E4E9] bg-white text-[#141519] shadow-2xl dark:border-[#2E313A] dark:bg-[#141519] dark:text-white">
         <button
           type="button"
           onClick={closeQuickView}
           aria-label="Close modal"
-          className="absolute top-4 right-4 z-20 flex h-8 w-8 items-center justify-center border border-zinc-200 bg-white text-zinc-950 hover:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:hover:border-white transition-colors"
+          className="absolute top-4 right-4 z-20 flex h-8 w-8 items-center justify-center rounded border border-[#E2E4E9] bg-white text-[#141519] hover:border-[#F47521] hover:text-[#F47521] dark:border-[#2E313A] dark:bg-[#23252B] dark:text-white transition-colors"
         >
           <X size={16} />
         </button>
@@ -82,13 +86,13 @@ export function QuickViewModal() {
         <div className="grid gap-8 md:grid-cols-2 p-6 sm:p-8">
           {/* Images */}
           <div className="space-y-3">
-            <div className="aspect-[4/5] w-full overflow-hidden border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="aspect-square w-full overflow-hidden rounded border border-[#E2E4E9] bg-[#141519] dark:border-[#23252B]">
               <img
-                src={images[activeImageIndex]?.imageUrl || ANTEIKU_FALLBACK_IMAGE}
+                src={images[activeImageIndex]?.imageUrl || fallbackImg}
                 alt={images[activeImageIndex]?.altText || quickViewProduct.name}
                 className="h-full w-full object-cover"
                 onError={(e) => {
-                  e.currentTarget.src = ANTEIKU_FALLBACK_IMAGE;
+                  e.currentTarget.src = fallbackImg;
                 }}
               />
             </div>
@@ -100,10 +104,10 @@ export function QuickViewModal() {
                     key={img.id || i}
                     type="button"
                     onClick={() => setActiveImageIndex(i)}
-                    className={`h-16 w-16 shrink-0 overflow-hidden border transition-all ${
+                    className={`h-16 w-16 shrink-0 overflow-hidden rounded border transition-all ${
                       i === activeImageIndex
-                        ? "border-zinc-950 ring-1 ring-zinc-950 dark:border-white dark:ring-white"
-                        : "border-zinc-200 opacity-60 hover:opacity-100 dark:border-zinc-800"
+                        ? "border-[#F47521] ring-1 ring-[#F47521]"
+                        : "border-[#E2E4E9] opacity-60 hover:opacity-100 dark:border-[#23252B]"
                     }`}
                   >
                     <img
@@ -121,31 +125,31 @@ export function QuickViewModal() {
           <div className="flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
-                  {quickViewProduct.brandName || quickViewProduct.categoryName || "ANTEIKU ARCHIVE"}
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#2ABDBB]">
+                  {quickViewProduct.seriesName || quickViewProduct.brandName || "ANIME COLLECTION"}
                 </p>
-                <h2 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-white sm:text-2xl">
+                <h2 className="text-xl font-extrabold tracking-tight text-[#141519] dark:text-white sm:text-2xl">
                   {quickViewProduct.name}
                 </h2>
               </div>
 
               <div className="flex items-baseline gap-3">
-                <span className="text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
+                <span className="text-xl font-extrabold tracking-tight text-[#F47521]">
                   {money(selectedVariant?.price ?? quickViewProduct.price)}
                 </span>
                 {quickViewProduct.status === "ACTIVE" ? (
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-950 dark:text-white">
+                  <span className="rounded bg-[#2ABDBB]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#2ABDBB]">
                     In Stock
                   </span>
                 ) : (
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8A8A93]">
                     Archived
                   </span>
                 )}
               </div>
 
               {quickViewProduct.description && (
-                <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 line-clamp-3">
+                <p className="text-xs leading-relaxed text-[#59595B] dark:text-[#A0A0A8] line-clamp-3">
                   {quickViewProduct.description}
                 </p>
               )}
@@ -153,7 +157,7 @@ export function QuickViewModal() {
               {/* Variants */}
               {quickViewProduct.productVariants && quickViewProduct.productVariants.length > 1 && (
                 <div className="space-y-2 pt-2">
-                  <label className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-950 dark:text-white">
+                  <label className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#141519] dark:text-white">
                     Select Edition / Option
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -162,10 +166,10 @@ export function QuickViewModal() {
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedVariant(v)}
-                        className={`px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
+                        className={`rounded px-3 py-2 text-xs font-bold uppercase tracking-wider transition-all ${
                           selectedVariant?.id === v.id
-                            ? "bg-zinc-950 text-white border border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
-                            : "bg-white text-zinc-950 border border-zinc-200 hover:border-zinc-950 dark:bg-zinc-950 dark:text-zinc-100 dark:border-zinc-800 dark:hover:border-zinc-200"
+                            ? "bg-[#F47521] text-black border border-[#F47521]"
+                            : "bg-transparent text-[#141519] border border-[#E2E4E9] hover:border-[#F47521] dark:text-white dark:border-[#2E313A] dark:hover:border-[#F47521]"
                         }`}
                       >
                         {v.name}
@@ -177,27 +181,27 @@ export function QuickViewModal() {
             </div>
 
             {/* Stepper & Add Button */}
-            <div className="space-y-3 pt-4 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="space-y-3 pt-4 border-t border-[#E2E4E9] dark:border-[#23252B]">
               {!unavailable ? (
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 items-center border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+                  <div className="flex h-11 items-center rounded border border-[#E2E4E9] bg-[#F7F7F9] dark:border-[#2E313A] dark:bg-[#23252B]">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
                       disabled={quantity === 1}
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="px-3 h-full flex items-center justify-center text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white disabled:opacity-30"
+                      className="px-3 h-full flex items-center justify-center text-[#8A8A93] hover:text-[#F47521] disabled:opacity-30"
                     >
                       <Minus size={14} />
                     </button>
-                    <span className="w-8 text-center text-xs font-bold tabular-nums text-zinc-950 dark:text-white">
+                    <span className="w-8 text-center text-xs font-bold tabular-nums text-[#141519] dark:text-white">
                       {quantity}
                     </span>
                     <button
                       type="button"
                       aria-label="Increase quantity"
                       onClick={() => setQuantity((q) => q + 1)}
-                      className="px-3 h-full flex items-center justify-center text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                      className="px-3 h-full flex items-center justify-center text-[#8A8A93] hover:text-[#F47521]"
                     >
                       <Plus size={14} />
                     </button>
@@ -206,27 +210,27 @@ export function QuickViewModal() {
                   <button
                     type="button"
                     onClick={handleAdd}
-                    className={`flex h-11 flex-1 items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-colors ${
+                    className={`flex h-11 flex-1 items-center justify-center gap-2 rounded text-xs font-extrabold uppercase tracking-widest transition-colors ${
                       added
-                        ? "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-950"
-                        : "bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                        ? "bg-[#2ABDBB] text-black"
+                        : "bg-[#F47521] text-black hover:bg-[#FF8533]"
                     }`}
                   >
                     {added ? (
                       <>
-                        <Check size={15} />
+                        <Check size={15} strokeWidth={2.5} />
                         <span>Added to Bag</span>
                       </>
                     ) : (
                       <>
-                        <ShoppingBag size={14} />
+                        <ShoppingBag size={14} strokeWidth={2.2} />
                         <span>Add to Bag</span>
                       </>
                     )}
                   </button>
                 </div>
               ) : (
-                <div className="flex h-11 items-center justify-center border border-zinc-200 bg-zinc-50 text-xs font-bold uppercase tracking-widest text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                <div className="flex h-11 items-center justify-center rounded border border-[#E2E4E9] bg-[#F7F7F9] text-xs font-bold uppercase tracking-widest text-[#8A8A93] dark:border-[#23252B] dark:bg-[#1B1D22]">
                   Item Unavailable
                 </div>
               )}
@@ -234,7 +238,7 @@ export function QuickViewModal() {
               <Link
                 to={`/product/${quickViewProduct.id}`}
                 onClick={closeQuickView}
-                className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:underline underline-offset-4 py-1"
+                className="flex items-center justify-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F47521] hover:underline py-1"
               >
                 <span>View Complete Product Details</span>
                 <ArrowRight size={13} />

@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
     AlertCircle,
+    ArrowLeft,
     ArrowRight,
     Check,
     Heart,
@@ -24,40 +25,41 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 import { messageFrom } from "../api/client";
 import { accountApi, authApi, catalogueApi } from "../api/services";
 import { money } from "../components/Layout";
-import { ANTEIKU_FALLBACK_IMAGE, imageOf, ProductCard, ProductCardSkeleton } from "../components/ProductCard";
+import { ANTEIKU_FALLBACK_IMAGE, categoryFallbackImage, imageOf, ProductCard, ProductCardSkeleton, seriesFallbackImage } from "../components/ProductCard";
 import { StoreContext } from "../context/StoreContext";
 import { visibleShopProducts } from "../utils/productPrice";
+import { fetchAnimeSeriesArtwork } from "../utils/animeArtwork";
 import { QRCodeSVG } from "qrcode.react";
 export const Button = ({ className = "", variant = "primary", ...props }) => {
   const base =
-    "inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold uppercase tracking-widest transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
+    "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold tracking-[-0.2px] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
   const styles = {
     primary:
-      "border border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-800 dark:border-white dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200",
+      "border border-[#FF640A] bg-[#FF640A] text-black hover:bg-[#E05200] hover:border-[#E05200]",
     secondary:
-      "border border-zinc-200 bg-white text-zinc-950 hover:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-200",
+      "border border-[#E5E2DA] bg-white text-black hover:border-[#FF640A] hover:text-[#FF640A] dark:border-[#2E313D] dark:bg-[#171920] dark:text-white dark:hover:border-[#FF640A]",
     outline:
-      "border border-zinc-950 bg-transparent text-zinc-950 hover:bg-zinc-950 hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-zinc-950",
+      "border-2 border-[#FF640A] bg-transparent text-[#FF640A] hover:bg-[#FF640A] hover:text-black",
     dark:
-      "border border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-800 dark:border-white dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200",
+      "border border-[#FF640A] bg-[#FF640A] text-black hover:bg-[#E05200]",
   };
   return <button className={`${base} ${styles[variant] || styles.primary} ${className}`} {...props} />;
 };
 
 export const Page = ({ eyebrow, title, subtitle, children, actions }) => (
-  <section className="mx-auto w-full min-w-0 max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 text-zinc-950 dark:text-zinc-50">
-    <div className="border-b border-zinc-200 dark:border-zinc-800 pb-6 mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+  <section className="mx-auto w-full min-w-0 max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 text-[#141519] dark:text-white">
+    <div className="border-b border-[#E2E4E9] dark:border-[#23252B] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
       <div>
         {eyebrow && (
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#F47521]">
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white sm:text-3xl md:text-4xl">
+        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#141519] dark:text-white sm:text-3xl md:text-4xl">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
+          <p className="mt-2 text-xs text-[#59595B] dark:text-[#A0A0A8] max-w-2xl leading-relaxed">
             {subtitle}
           </p>
         )}
@@ -71,14 +73,14 @@ export const Page = ({ eyebrow, title, subtitle, children, actions }) => (
 export const Notice = ({ children, type = "error" }) => (
   <div
     role={type === "error" ? "alert" : "status"}
-    className={`my-4 flex items-start gap-3 border p-4 text-xs leading-relaxed ${
+    className={`my-4 flex items-start gap-3 rounded border p-4 text-xs leading-relaxed ${
       type === "error"
-        ? "border-zinc-300 border-l-2 border-l-zinc-950 bg-zinc-50 text-zinc-950 dark:border-zinc-800 dark:border-l-white dark:bg-zinc-900 dark:text-zinc-100"
-        : "border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+        ? "border-[#E2E4E9] border-l-4 border-l-[#F47521] bg-[#F7F7F9] text-[#141519] dark:border-[#2E313A] dark:border-l-[#F47521] dark:bg-[#141519] dark:text-white"
+        : "border-[#E2E4E9] border-l-4 border-l-[#2ABDBB] bg-[#F7F7F9] text-[#141519] dark:border-[#2E313A] dark:border-l-[#2ABDBB] dark:bg-[#141519] dark:text-[#D0D0D6]"
     }`}
   >
-    <div className="mt-0.5 shrink-0">
-      {type === "error" ? <AlertCircle size={15} /> : <Info size={15} />}
+    <div className="mt-0.5 shrink-0 text-[#F47521]">
+      {type === "error" ? <AlertCircle size={15} /> : <Info size={15} className="text-[#2ABDBB]" />}
     </div>
     <div className="min-w-0 flex-1">{children}</div>
   </div>
@@ -86,9 +88,9 @@ export const Notice = ({ children, type = "error" }) => (
 
 export const Loading = () => (
   <div className="mx-auto max-w-7xl px-4 py-20 text-center sm:px-6">
-    <div className="inline-flex items-center gap-3 border border-zinc-200 bg-zinc-50 px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
-      <div className="h-2 w-2 animate-ping bg-zinc-950 dark:bg-white" />
-      <span>Consulting Archive…</span>
+    <div className="inline-flex items-center gap-3 rounded border border-[#E2E4E9] bg-[#F7F7F9] px-6 py-4 text-xs font-extrabold uppercase tracking-[0.18em] text-[#141519] dark:border-[#23252B] dark:bg-[#141519] dark:text-white">
+      <div className="h-2.5 w-2.5 rounded-full animate-ping bg-[#F47521]" />
+      <span>Loading Anime Catalog…</span>
     </div>
   </div>
 );
@@ -104,7 +106,7 @@ function useCatalogue() {
 
   useEffect(() => {
     Promise.allSettled([
-      catalogueApi.products(0, 100),
+      catalogueApi.allProducts(100),
       catalogueApi.categories(),
       catalogueApi.brands(),
     ]).then(([products, categories, brands]) => {
@@ -113,7 +115,7 @@ function useCatalogue() {
       setState({
         loading: false,
         error: uniqueErrors.join(" "),
-        products: products.status === "fulfilled" ? products.value.content || [] : [],
+        products: products.status === "fulfilled" ? products.value || [] : [],
         categories: categories.status === "fulfilled" ? categories.value : [],
         brands: brands.status === "fulfilled" ? brands.value : [],
       });
@@ -152,12 +154,15 @@ const toCartItem = (product, variant) => ({
 export function HomePage() {
   const { products, categories, series, loading, error } = useCatalogue();
   const { addToCart } = useContext(StoreContext);
+  const [picksOffset, setPicksOffset] = useState(0);
+  const [arrivalsOffset, setArrivalsOffset] = useState(0);
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="skeleton-shimmer h-64 sm:h-80 w-full rounded-2xl mb-10" />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
         </div>
@@ -165,272 +170,393 @@ export function HomePage() {
     );
   }
 
-  const featuredPiece = products[0];
-  const featuredProducts = products.slice(0, 4);
-  const newArrivals = products.slice(4, 12).length > 0 ? products.slice(4, 12) : products.slice(0, 8);
+  const pageSize = 5;
+  const picksPool = products.slice(0, 25);
+  const arrivalsPool = products.length > 25 ? products.slice(25, 50) : products.slice(0, 25);
+
+  const visiblePicks = picksPool.slice(picksOffset, picksOffset + pageSize);
+  const visibleArrivals = arrivalsPool.slice(arrivalsOffset, arrivalsOffset + pageSize);
+
+  const nextPicks = () =>
+    setPicksOffset((prev) => (prev + pageSize < picksPool.length ? prev + pageSize : 0));
+  const prevPicks = () =>
+    setPicksOffset((prev) =>
+      prev - pageSize >= 0 ? prev - pageSize : Math.max(0, Math.floor((picksPool.length - 1) / pageSize) * pageSize)
+    );
+
+  const nextArrivals = () =>
+    setArrivalsOffset((prev) => (prev + pageSize < arrivalsPool.length ? prev + pageSize : 0));
+  const prevArrivals = () =>
+    setArrivalsOffset((prev) =>
+      prev - pageSize >= 0 ? prev - pageSize : Math.max(0, Math.floor((arrivalsPool.length - 1) / pageSize) * pageSize)
+    );
 
   return (
-    <div className="space-y-16 sm:space-y-24">
-      {/* Large Editorial Hero Section */}
-      <section className="relative border-b border-zinc-200 bg-zinc-50 py-14 sm:py-20 lg:py-24 dark:border-zinc-800 dark:bg-zinc-900/50 transition-colors duration-200">
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:px-8 lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:gap-16">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 border border-zinc-950 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-950 dark:border-zinc-200 dark:bg-zinc-950 dark:text-zinc-100">
-              <span>Authentic Anime Artefacts & Figures</span>
+    <div className="w-full">
+      {/* SECTION 1: #F7F3E7 Warm Taupe Bleed — Hero Banner + Member Picks Carousel */}
+      <section className="w-full bg-[#F7F3E7] dark:bg-[#0D0E12] pt-5 pb-14 transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 space-y-12">
+          {/* Rounded 8px Hero Banner — Split editorial layout so full statue fits uncropped */}
+          <div className="relative overflow-hidden rounded-[8px] bg-[#0B0C10] min-h-[360px] sm:min-h-[420px] lg:min-h-[480px] grid grid-cols-1 lg:grid-cols-12 items-center">
+            {/* Subtle ambient studio glow behind the statue */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(circle at 75% 50%, rgba(255,100,10,0.22) 0%, rgba(20,21,25,0.4) 45%, rgba(11,12,16,0.96) 80%)",
+              }}
+            />
+
+            <div className="relative z-10 lg:col-span-7 p-6 sm:p-10 lg:p-14 space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-black/80 border border-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.4px] text-[#FF640A]">
+                <Sparkles size={12} />
+                <span>Exclusive Anime Figures &amp; Statues Drop</span>
+              </span>
+
+              <h1
+                className="font-display text-4xl sm:text-5xl lg:text-[58px] font-bold leading-[0.95] tracking-[-0.03em] text-white"
+                style={{ textShadow: "0 0 25px rgba(0,0,0,0.24)" }}
+              >
+                Official Bleach, Hunter x Hunter &amp; Attack on Titan statues.
+              </h1>
+
+              <p className="text-sm sm:text-base text-white/80 max-w-lg leading-relaxed">
+                Shop collector-grade resin dioramas, 1/6 scale statues, Nendoroids, and Look Up chibi figures from your favorite anime arcs.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FF640A] px-8 py-3.5 font-display text-[18px] sm:text-[20px] font-bold leading-[1.2] tracking-[-0.2px] text-black hover:bg-[#E05200] transition-colors"
+                >
+                  <span>Shop Now</span>
+                </Link>
+                <Link
+                  to="/series"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[16px] font-bold text-black hover:bg-[#F2F2F2] transition-colors"
+                >
+                  <span>Browse Series</span>
+                </Link>
+              </div>
             </div>
 
-            <h1 className="text-4xl font-extrabold leading-[1.04] tracking-tight text-zinc-950 dark:text-white sm:text-6xl lg:text-7xl">
-              Sculpted In Silence. <br />
-              <span className="font-light text-zinc-500 dark:text-zinc-400">Defined In Monochrome.</span>
-            </h1>
-
-            <p className="max-w-lg text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm">
-              ANTEIKU is a minimalist Tokyo archive curated for the discerning anime connoisseur.
-              Explore licensed scale figures, artisan statues, and authenticated limited editions.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 border border-zinc-950 bg-zinc-950 px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-white hover:bg-zinc-800 dark:border-white dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
-              >
-                <span>Shop Now</span>
-                <ArrowRight size={14} />
-              </Link>
-              <Link
-                to="/series"
-                className="inline-flex items-center gap-2 border border-zinc-950 bg-transparent px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-zinc-950 hover:bg-zinc-950 hover:text-white dark:border-zinc-200 dark:text-zinc-100 dark:hover:bg-white dark:hover:text-zinc-950 transition-colors"
-              >
-                <span>Browse Series</span>
-              </Link>
+            <div className="relative z-10 lg:col-span-5 flex h-[260px] sm:h-[340px] lg:h-[460px] w-full items-center justify-center p-4 lg:p-6">
+              <img
+                src="/images/products/aot-eren-attack-titan-diorama.png"
+                alt="Attack on Titan - Eren Yeager Attack Titan Shiganshina Statue"
+                className="h-full w-full object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)]"
+              />
             </div>
           </div>
 
-          {/* Hero Feature Piece Card */}
-          {featuredPiece && (
-            <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-              <div className="relative aspect-[4/5] overflow-hidden border border-zinc-950 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+          {/* Member Picks Carousel */}
+          <div>
+            <div className="mb-5 flex items-baseline justify-between">
+              <h2 className="font-display text-[24px] font-bold leading-[0.9] tracking-[-0.912px] text-black dark:text-white">
+                Member Picks.
+              </h2>
+              <span className="font-mono text-xs text-[#8E8774]">
+                {picksPool.length > 0 ? `${picksOffset + 1}–${Math.min(picksOffset + pageSize, picksPool.length)} / ${picksPool.length}` : ""}
+              </span>
+            </div>
+
+            {error && <Notice>{error}</Notice>}
+
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {visiblePicks.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onAdd={(prod, variant) => addToCart(toCartItem(prod, variant))}
+                />
+              ))}
+            </div>
+
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <div className="hidden sm:flex items-center gap-1.5">
+                {Array.from({ length: Math.ceil(picksPool.length / pageSize) }).map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Go to page ${i + 1}`}
+                    onClick={() => setPicksOffset(i * pageSize)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      picksOffset === i * pageSize
+                        ? "w-8 bg-[#FF640A]"
+                        : "w-2 bg-[#D8D8D8] hover:bg-[#FF640A]/50 dark:bg-[#2E313D]"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <div className="ml-auto flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={prevPicks}
+                  aria-label="Previous member picks"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#FF640A] bg-transparent text-[#FF640A] hover:bg-[#FF640A] hover:text-black transition-colors"
+                >
+                  <ArrowLeft size={17} strokeWidth={2.3} />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextPicks}
+                  aria-label="Next member picks"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#FF640A] bg-transparent text-[#FF640A] hover:bg-[#FF640A] hover:text-black transition-colors"
+                >
+                  <ArrowRight size={17} strokeWidth={2.3} />
+                </button>
+                <Link
+                  to="/shop"
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-[#FF640A] px-7 text-[16px] font-bold tracking-[-0.2px] text-black hover:bg-[#E05200] transition-colors"
+                >
+                  Shop All
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2: #CDEAF5 Light-Blue Bleed — Crunchyroll BrandPromo 2-Column Editorial Cards */}
+      <section className="w-full bg-[#CDEAF5] dark:bg-[#111924] py-16 transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <h2 className="text-center font-display text-3xl sm:text-[48px] font-bold leading-[0.9] tracking-[-1.824px] text-black dark:text-white mb-10">
+            Finish your anime haul.
+          </h2>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {[
+              {
+                title: "Bleach & Attack on Titan Scale Statues.",
+                img: "/images/products/bleach-mugetsu-ichigo.jpg",
+                to: "/shop",
+              },
+              {
+                title: "Hunter x Hunter Chibi & Nendoroid Drops.",
+                img: "/images/products/hxh-hisoka-chrollo-lookup-chibi.jpg",
+                to: "/categories",
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="group relative flex min-h-[360px] sm:min-h-[420px] items-end justify-center overflow-hidden rounded-[24px] bg-[#0B0C10] p-8 text-center"
+              >
                 <img
-                  src={imageOf(featuredPiece)}
-                  alt={featuredPiece.name}
-                  className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
-                  onError={(e) => {
-                    e.currentTarget.src = ANTEIKU_FALLBACK_IMAGE;
+                  src={card.img}
+                  alt={card.title}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-contain p-4 pb-20 transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, transparent 35%, rgba(0,0,0,0.82) 100%)",
                   }}
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-white/95 backdrop-blur-sm p-5 border-t border-zinc-200 dark:bg-zinc-950/95 dark:border-zinc-800 space-y-1">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-                    <span>Featured Piece</span>
-                    <span>{featuredPiece.categoryName || "Archive"}</span>
-                  </div>
-                  <h3 className="text-base font-bold text-zinc-950 dark:text-white line-clamp-1">
-                    {featuredPiece.name}
+                <div className="relative z-10 flex flex-col items-center gap-4 max-w-md">
+                  <h3 className="font-display text-2xl sm:text-[28px] font-bold leading-[1.05] text-white">
+                    {card.title}
                   </h3>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-sm font-extrabold text-zinc-950 dark:text-white">
-                      {money(featuredPiece.price)}
-                    </span>
-                    <Link
-                      to={`/product/${featuredPiece.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:underline underline-offset-4"
-                    >
-                      <span>View Details</span>
-                      <ArrowRight size={13} />
-                    </Link>
-                  </div>
+                  <Link
+                    to={card.to}
+                    className="inline-flex items-center justify-center rounded-full bg-white px-7 py-2.5 text-[16px] font-bold text-black hover:bg-[#FF640A] transition-colors"
+                  >
+                    Shop Now
+                  </Link>
                 </div>
               </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Brand Value Pillars */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-px bg-zinc-200 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Sparkles,
-              title: "100% Japanese Authenticity",
-              desc: "Directly verified through licensed official Japanese studios and distributors.",
-            },
-            {
-              icon: Package,
-              title: "Archival Packaging",
-              desc: "Every statue and figure arrives safely in reinforced double-boxed protection.",
-            },
-            {
-              icon: Truck,
-              title: "Complimentary Express",
-              desc: "Insured express global shipping with full tracking on all orders over $150.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Collector Guarantee",
-              desc: "Uncompromising quality checks and dedicated customer support for collectors.",
-            },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="bg-white p-6 dark:bg-zinc-950 transition-colors"
-            >
-              <div className="flex h-9 w-9 items-center justify-center border border-zinc-950 text-zinc-950 dark:border-zinc-200 dark:text-zinc-100">
-                <Icon size={17} strokeWidth={1.75} />
-              </div>
-              <h3 className="mt-4 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white">
-                {title}
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                {desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Popular Categories Section */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
-              Curated Mediums
-            </p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
-              Popular Categories
-            </h2>
+            ))}
           </div>
-          <Link
-            to="/categories"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:underline underline-offset-4"
-          >
-            <span>All Categories ({categories.length})</span>
-            <ArrowRight size={13} />
-          </Link>
-        </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {categories.slice(0, 4).map((cat) => (
+          <div className="mt-10 flex justify-center">
             <Link
-              key={cat.id}
-              to={`/shop?category=${cat.id}`}
-              className="group flex flex-col justify-between border border-zinc-200 bg-zinc-50 p-6 transition-all hover:border-zinc-950 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-200 dark:hover:bg-zinc-950"
+              to="/shop"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-[#FF640A] px-9 text-[16px] font-bold tracking-[-0.2px] text-black hover:bg-[#E05200] transition-colors"
             >
-              <div>
-                <span className="text-[10px] font-mono tracking-widest text-zinc-500 dark:text-zinc-400">
-                  CATEGORY // 0{cat.id || 1}
-                </span>
-                <h3 className="mt-3 text-lg font-bold text-zinc-950 dark:text-white transition-colors">
-                  {cat.name}
-                </h3>
-                <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
-                  {cat.description || "Official licensed artefacts and figures."}
-                </p>
-              </div>
-              <span className="mt-8 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-zinc-950 dark:text-white group-hover:translate-x-1 transition-transform">
-                <span>Explore</span>
-                <span>→</span>
-              </span>
+              Shop All
             </Link>
-          ))}
+          </div>
         </div>
       </section>
 
-      {/* Featured Products Section */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
-              Curated Highlights
-            </p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
-              Featured Products
+      {/* SECTION 3: #F2F2F2 Neutral Bleed — ShoppableMedia + Build Your Anime Essentials Carousel */}
+      <section className="w-full bg-[#F2F2F2] dark:bg-[#121318] py-16 transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 space-y-10">
+          <div className="flex flex-col items-center text-center space-y-4">
+            <span className="inline-flex items-center rounded-[8px] bg-black px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-[0.4px] text-[#FF640A]">
+              ANTEIKU COLLECTION
+            </span>
+            <h2 className="font-display text-4xl sm:text-[56px] font-bold leading-[0.9] tracking-[-1.8px] text-black dark:text-white">
+              Shop your favorites.
             </h2>
           </div>
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:underline underline-offset-4"
-          >
-            <span>View All Products</span>
-            <ArrowRight size={13} />
-          </Link>
-        </div>
 
-        {error && <Notice>{error}</Notice>}
+          {/* Categories Strip */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {categories.slice(0, 8).map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/shop?category=${cat.id}`}
+                className="group relative aspect-[16/10] overflow-hidden rounded-[12px] bg-black"
+              >
+                <img
+                  src={
+                    cat.imageUrl && !cat.imageUrl.startsWith("data:image/svg+xml")
+                      ? cat.imageUrl
+                      : categoryFallbackImage(cat.name)
+                  }
+                  alt={cat.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-105"
+                  onError={(e) => {
+                    e.currentTarget.src = categoryFallbackImage(cat.name);
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-white group-hover:text-[#FF640A] transition-colors">
+                    {cat.name}
+                  </h3>
+                </div>
+              </Link>
+            ))}
+          </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
-          {featuredProducts.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onAdd={(prod, variant) => addToCart(toCartItem(prod, variant))}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Promotional Banner */}
-      <section className="w-full border-y border-zinc-200 bg-zinc-50 text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white py-16 sm:py-20 transition-colors duration-200">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-4">
-              <span className="inline-block border border-zinc-950 dark:border-zinc-500 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.25em] text-zinc-950 dark:text-zinc-200">
-                Archival Release
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                Limited Japanese Imports & Studio Masterpieces
+          {/* Build Your Anime Essentials Carousel */}
+          <div className="pt-4">
+            <div className="mb-5 flex items-baseline justify-between">
+              <h2 className="font-display text-[24px] font-bold leading-[0.9] tracking-[-0.912px] text-black dark:text-white">
+                Build your anime essentials.
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
-                Direct allocations from Tokyo studios. From classic dark fantasy to modern shonen legends,
-                each piece is numbered and verified for authenticity. Complimentary worldwide shipping over $150.
-              </p>
+              <span className="font-mono text-xs text-[#8E8774]">
+                {arrivalsPool.length > 0 ? `${arrivalsOffset + 1}–${Math.min(arrivalsOffset + pageSize, arrivalsPool.length)} / ${arrivalsPool.length}` : ""}
+              </span>
             </div>
-            <div className="flex flex-col sm:flex-row items-start lg:items-center justify-start lg:justify-end gap-4">
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 border border-zinc-950 bg-zinc-950 px-8 py-4 text-xs font-bold uppercase tracking-widest text-white hover:bg-zinc-800 dark:border-white dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
-              >
-                <span>Shop New Releases</span>
-                <ArrowRight size={14} />
-              </Link>
-              <Link
-                to="/brands"
-                className="inline-flex items-center gap-2 border border-zinc-950 bg-transparent px-7 py-4 text-xs font-bold uppercase tracking-widest text-zinc-950 hover:bg-zinc-950 hover:text-white dark:border-zinc-600 dark:text-white dark:hover:border-white dark:hover:bg-white dark:hover:text-zinc-950 transition-colors"
-              >
-                <span>Explore Brands</span>
-              </Link>
+
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {visibleArrivals.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onAdd={(prod, variant) => addToCart(toCartItem(prod, variant))}
+                />
+              ))}
+            </div>
+
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <div className="hidden sm:flex items-center gap-1.5">
+                {Array.from({ length: Math.ceil(arrivalsPool.length / pageSize) }).map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Go to essentials page ${i + 1}`}
+                    onClick={() => setArrivalsOffset(i * pageSize)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      arrivalsOffset === i * pageSize
+                        ? "w-8 bg-[#FF640A]"
+                        : "w-2 bg-[#D8D8D8] hover:bg-[#FF640A]/50 dark:bg-[#2E313D]"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <div className="ml-auto flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={prevArrivals}
+                  aria-label="Previous anime essentials"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#FF640A] bg-transparent text-[#FF640A] hover:bg-[#FF640A] hover:text-black transition-colors"
+                >
+                  <ArrowLeft size={17} strokeWidth={2.3} />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextArrivals}
+                  aria-label="Next anime essentials"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#FF640A] bg-transparent text-[#FF640A] hover:bg-[#FF640A] hover:text-black transition-colors"
+                >
+                  <ArrowRight size={17} strokeWidth={2.3} />
+                </button>
+                <Link
+                  to="/shop"
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-[#FF640A] px-7 text-[16px] font-bold tracking-[-0.2px] text-black hover:bg-[#E05200] transition-colors"
+                >
+                  Shop Now
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* New Arrivals Section */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
-              Recently Added
-            </p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
-              New Arrivals
-            </h2>
-          </div>
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:underline underline-offset-4"
-          >
-            <span>View Full Archive ({products.length})</span>
-            <ArrowRight size={13} />
-          </Link>
-        </div>
+      {/* SECTION 4: #ECE1C2 Warm Taupe-300 Bleed — Series Spotlight ("Get a closer look.") */}
+      <section className="w-full bg-[#ECE1C2] dark:bg-[#171510] py-16 transition-colors duration-200">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <h2 className="text-center font-display text-3xl sm:text-[48px] font-bold leading-[0.9] tracking-[-1.824px] text-black dark:text-white mb-10">
+            Get a closer look.
+          </h2>
 
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
-          {newArrivals.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onAdd={(prod, variant) => addToCart(toCartItem(prod, variant))}
-            />
-          ))}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {[
+              {
+                title: "Attack on Titan Diorama Series",
+                img: "/images/products/aot-levi-vs-beast-titan.jpg",
+                to: (() => {
+                  const s = series.find((entry) => entry.name.toLowerCase().includes("attack on titan"));
+                  return s ? `/series/${s.id}` : "/series";
+                })(),
+              },
+              {
+                title: "Bleach & Hunter x Hunter Statues",
+                img: "/images/products/bleach-vasto-lorde-ichigo.jpg",
+                to: (() => {
+                  const s = series.find((entry) => entry.name.toLowerCase().includes("bleach"));
+                  return s ? `/series/${s.id}` : "/series";
+                })(),
+              },
+            ].map((spot) => (
+              <div
+                key={spot.title}
+                className="group relative flex min-h-[340px] sm:min-h-[400px] items-end justify-center overflow-hidden rounded-[24px] bg-[#0B0C10] p-8 text-center"
+              >
+                <img
+                  src={spot.img}
+                  alt={spot.title}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-contain p-4 pb-20 transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.82) 100%)",
+                  }}
+                />
+                <div className="relative z-10 flex flex-col items-center gap-4">
+                  <h3 className="font-display text-2xl sm:text-[30px] font-bold leading-[1.05] text-white">
+                    {spot.title}
+                  </h3>
+                  <Link
+                    to={spot.to}
+                    className="inline-flex items-center justify-center rounded-full bg-white px-7 py-2.5 text-[16px] font-bold text-black hover:bg-[#FF640A] transition-colors"
+                  >
+                    Shop Now
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <Link
+              to="/series"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-[#FF640A] px-9 text-[16px] font-bold tracking-[-0.2px] text-black hover:bg-[#E05200] transition-colors"
+            >
+              Explore All Series
+            </Link>
+          </div>
         </div>
       </section>
     </div>
@@ -1089,8 +1215,12 @@ export function ProductPage() {
     }
   };
 
-  const images = product.productImages?.length
-    ? product.productImages
+  const fallbackImg = categoryFallbackImage(product);
+  const rawImages = product.productImages?.filter(
+    (img) => img.imageUrl && !img.imageUrl.startsWith("data:image/svg+xml")
+  );
+  const images = rawImages?.length
+    ? rawImages
     : [{ imageUrl: imageOf(product), altText: product.name }];
 
   const unavailable = product.status !== "ACTIVE" || (product.productVariants || []).length === 0;
@@ -1139,13 +1269,13 @@ export function ProductPage() {
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
         {/* Gallery Column */}
         <div className="space-y-4">
-          <div className="relative aspect-[4/5] w-full overflow-hidden border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="relative aspect-square w-full overflow-hidden rounded-md border border-[#E2E4E9] bg-[#141519] dark:border-[#23252B]">
             <img
-              className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
-              src={images[index]?.imageUrl || ANTEIKU_FALLBACK_IMAGE}
+              className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+              src={images[index]?.imageUrl || fallbackImg}
               alt={images[index]?.altText || product.name}
               onError={(event) => {
-                event.currentTarget.src = ANTEIKU_FALLBACK_IMAGE;
+                event.currentTarget.src = fallbackImg;
               }}
             />
           </div>
@@ -1196,11 +1326,11 @@ export function ProductPage() {
             </h1>
 
             <div className="flex items-baseline gap-4 pt-2">
-              <span className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+              <span className="text-2xl font-extrabold tracking-tight text-[#F47521]">
                 {money(selected?.price ?? product.price)}
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider border border-zinc-950 bg-transparent text-zinc-950 dark:border-zinc-200 dark:text-zinc-100 px-2 py-0.5">
-                {unavailable ? "Archived / Unavailable" : "In Stock · Direct Tokyo Dispatch"}
+              <span className="rounded bg-[#2ABDBB]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#2ABDBB]">
+                {unavailable ? "Archived / Unavailable" : "In Stock · Official Studio Release"}
               </span>
             </div>
           </div>
@@ -1225,10 +1355,10 @@ export function ProductPage() {
                     key={variant.id}
                     type="button"
                     onClick={() => setSelected(variant)}
-                    className={`border px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
+                    className={`rounded border px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all ${
                       selected?.id === variant.id
-                        ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-                        : "border-zinc-200 bg-white text-zinc-950 hover:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-200"
+                        ? "border-[#F47521] bg-[#F47521] text-black"
+                        : "border-[#E2E4E9] bg-white text-[#141519] hover:border-[#F47521] dark:border-[#2E313A] dark:bg-[#141519] dark:text-white dark:hover:border-[#F47521]"
                     }`}
                   >
                     {variant.name || [variant.size, variant.color].filter(Boolean).join(" / ") || variant.sku}
@@ -1270,20 +1400,20 @@ export function ProductPage() {
                 type="button"
                 onClick={handleAdd}
                 disabled={unavailable || !selected}
-                className={`flex-1 h-12 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-colors ${
+                className={`flex-1 h-12 rounded flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-widest transition-colors ${
                   added
-                    ? "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-950"
-                    : "bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 disabled:opacity-40"
+                    ? "bg-[#2ABDBB] text-black"
+                    : "bg-[#F47521] text-black hover:bg-[#FF8533] disabled:opacity-40"
                 }`}
               >
                 {added ? (
                   <>
-                    <Check size={16} />
+                    <Check size={16} strokeWidth={2.5} />
                     <span>Added to Bag</span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag size={15} />
+                    <ShoppingBag size={15} strokeWidth={2.2} />
                     <span>Add to Bag</span>
                   </>
                 )}
@@ -1296,10 +1426,10 @@ export function ProductPage() {
                 aria-pressed={wished}
                 onClick={save}
                 aria-label={wished ? "Remove from wishlist" : "Save to wishlist"}
-                className={`h-12 w-12 flex items-center justify-center border transition-colors ${
+                className={`h-12 w-12 rounded flex items-center justify-center border transition-colors ${
                   wished
-                    ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-                    : "border-zinc-200 bg-white text-zinc-950 hover:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:hover:border-zinc-200"
+                    ? "border-[#F47521] bg-[#F47521] text-black"
+                    : "border-[#E2E4E9] bg-white text-[#141519] hover:border-[#F47521] hover:text-[#F47521] dark:border-[#2E313A] dark:bg-[#141519] dark:text-white dark:hover:border-[#F47521] dark:hover:text-[#F47521]"
                 }`}
               >
                 <Heart size={18} fill={wished ? "currentColor" : "none"} />
@@ -2430,23 +2560,66 @@ const created = await accountApi.createOrder(payload);
    ========================================================================= */
 export function SeriesPage() {
   const [series, setSeries] = useState(null);
+  const [artwork, setArtwork] = useState({});
+  const [query, setQuery] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    catalogueApi
-      .allProducts()
-      .then((products) => {
-        const unique = new Map();
+    Promise.allSettled([catalogueApi.series(), catalogueApi.allProducts()])
+      .then(([seriesRes, productsRes]) => {
+        const products = productsRes.status === "fulfilled" ? productsRes.value || [] : [];
+        const dbSeries = seriesRes.status === "fulfilled" ? seriesRes.value || [] : [];
+
+        if (seriesRes.status === "rejected" && productsRes.status === "rejected") {
+          throw seriesRes.reason || productsRes.reason;
+        }
+
+        const counts = new Map();
+        products.forEach((product) => {
+          if (product.seriesId != null) {
+            const key = String(product.seriesId);
+            counts.set(key, (counts.get(key) || 0) + 1);
+          }
+        });
+
+        const merged = new Map();
+        dbSeries.forEach((s) => {
+          if (s?.id != null && s?.name) {
+            const key = String(s.id);
+            merged.set(key, {
+              id: s.id,
+              name: s.name,
+              description: s.description || "",
+              count: counts.get(key) || 0,
+            });
+          }
+        });
         products.forEach((product) => {
           if (product.seriesId != null && product.seriesName) {
             const key = String(product.seriesId);
-            const entry = unique.get(key) || { id: product.seriesId, name: product.seriesName, count: 0 };
-            entry.count += 1;
-            unique.set(key, entry);
+            if (!merged.has(key)) {
+              merged.set(key, {
+                id: product.seriesId,
+                name: product.seriesName,
+                description: "",
+                count: counts.get(key) || 0,
+              });
+            }
           }
         });
-        if (active) setSeries([...unique.values()].sort((a, b) => a.name.localeCompare(b.name)));
+
+        const sorted = [...merged.values()].sort((a, b) => {
+          if (b.count !== a.count) return b.count - a.count;
+          return a.name.localeCompare(b.name);
+        });
+
+        if (active) {
+          setSeries(sorted);
+          fetchAnimeSeriesArtwork(sorted.map((s) => s.name)).then((artMap) => {
+            if (active) setArtwork(artMap);
+          });
+        }
       })
       .catch((err) => {
         if (active) setError(messageFrom(err));
@@ -2459,47 +2632,89 @@ export function SeriesPage() {
 
   if (error) {
     return (
-      <Page eyebrow="Discover" title="Anime Series Archive">
+      <Page eyebrow="The Drop" title="Anime Series Archive">
         <Notice>{error}</Notice>
       </Page>
     );
   }
   if (!series) return <Loading />;
 
+  const filteredSeries = query.trim()
+    ? series.filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase()))
+    : series;
+
   return (
     <Page
-      eyebrow="Index"
+      eyebrow="The Drop"
       title="Anime Series"
-      subtitle="Browse official collectables indexed across legendary Japanese animation titles."
+      subtitle="Select any anime series to view its dedicated collection page and official collector drops."
+      actions={
+        <div className="relative w-full sm:w-64">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8774]" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Find series (e.g. Naruto, Bleach)..."
+            className="h-9 w-full rounded-full border border-[#E5E2DA] bg-white pl-8 pr-3 text-xs text-black placeholder:text-[#8E8774] outline-none focus:border-[#FF640A] dark:border-[#2E313D] dark:bg-[#171920] dark:text-white"
+          />
+        </div>
+      }
     >
-      {series.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {series.map((item) => (
-            <Link
-              key={item.id}
-              to={`/series/${item.id}`}
-              state={{ seriesName: item.name }}
-              className="group border border-zinc-200 bg-zinc-50 p-6 transition-all hover:border-zinc-950 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-200 dark:hover:bg-zinc-950"
-            >
-              <span className="text-[10px] font-mono tracking-widest text-zinc-500 dark:text-zinc-400">
-                SERIES RECORD #{item.id}
-              </span>
-              <h2 className="mt-2 text-lg font-bold text-zinc-950 dark:text-white transition-colors">
-                {item.name}
-              </h2>
-              <p className="mt-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                {item.count} {item.count === 1 ? "product piece" : "product pieces"}
-              </p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white group-hover:translate-x-1 transition-transform">
-                <span>View Products</span>
-                <span>→</span>
-              </span>
-            </Link>
-          ))}
+      {filteredSeries.length ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredSeries.map((item) => {
+            const fallback = seriesFallbackImage(item.name, item.id);
+            const img = artwork[item.name] || fallback;
+            return (
+              <Link
+                key={item.id}
+                to={`/series/${item.id}`}
+                state={{ seriesName: item.name, seriesDescription: item.description }}
+                className="group overflow-hidden rounded-md border border-[#E2E4E9] bg-white transition-all hover:border-[#F47521] hover:shadow-lg hover:shadow-[#F47521]/10 dark:border-[#23252B] dark:bg-[#141519] dark:hover:border-[#F47521] flex flex-col"
+              >
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#141519]">
+                  <img
+                    src={img}
+                    alt={item.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.src = fallback;
+                    }}
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                  <span className="absolute top-3 left-3 rounded bg-black/75 backdrop-blur-sm border border-white/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#2ABDBB]">
+                    Series #{item.id}
+                  </span>
+                  <span className="absolute bottom-3 right-3 rounded bg-[#F47521] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">
+                    {item.count > 0 ? `${item.count} ${item.count === 1 ? "Item" : "Items"}` : "Explore"}
+                  </span>
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-[#141519] dark:text-white group-hover:text-[#F47521] transition-colors">
+                      {item.name}
+                    </h2>
+                    {item.description && (
+                      <p className="mt-1 text-xs text-[#59595B] dark:text-[#A0A0A8] line-clamp-2">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F47521] group-hover:translate-x-1 transition-transform">
+                    <span>Open {item.name} Series</span>
+                    <span>→</span>
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       ) : (
-        <p className="border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 p-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
-          No series records are currently listed in the catalogue.
+        <p className="rounded border border-[#E2E4E9] bg-[#F7F7F9] dark:border-[#23252B] dark:bg-[#141519] p-12 text-center text-xs text-[#8A8A93]">
+          No matching anime series found.
         </p>
       )}
     </Page>
@@ -2510,27 +2725,62 @@ export function SeriesDetailPage() {
   const { id } = useParams();
   const location = useLocation();
   const { addToCart } = useContext(StoreContext);
+  const [bannerImg, setBannerImg] = useState("");
   const [state, setState] = useState({
     loading: true,
     products: [],
     name: location.state?.seriesName || "",
+    description: location.state?.seriesDescription || "",
     error: "",
   });
 
   useEffect(() => {
     let active = true;
-    catalogueApi
-      .productsForSeries(id)
-      .then(async (products) => {
+    setState((prev) => ({
+      ...prev,
+      loading: true,
+      name: location.state?.seriesName || "",
+      description: location.state?.seriesDescription || "",
+      error: "",
+    }));
+
+    Promise.allSettled([
+      catalogueApi.seriesById(id),
+      catalogueApi.productsForSeries(id),
+    ])
+      .then(async ([seriesRes, productsRes]) => {
+        const seriesInfo = seriesRes.status === "fulfilled" ? seriesRes.value : null;
+        let products = productsRes.status === "fulfilled" ? productsRes.value || [] : [];
+
+        // If /api/product/series/:id returned 404 (e.g. empty series), treat gracefully as empty array
+        if (productsRes.status === "rejected" && productsRes.reason?.response?.status !== 404) {
+          const all = await catalogueApi.allProducts().catch(() => []);
+          products = all.filter((p) => String(p.seriesId) === String(id));
+        }
+
         let name =
+          seriesInfo?.name ||
           products.find((product) => product.seriesName)?.seriesName ||
           location.state?.seriesName ||
           "";
+        const description =
+          seriesInfo?.description ||
+          location.state?.seriesDescription ||
+          "";
+
         if (!name) {
-          const catalogue = await catalogueApi.allProducts();
-          name = catalogue.find((product) => String(product.seriesId) === String(id))?.seriesName || "";
+          const allSeries = await catalogueApi.series().catch(() => []);
+          name = allSeries.find((s) => String(s.id) === String(id))?.name || `Series #${id}`;
         }
-        if (active) setState({ loading: false, products, name, error: "" });
+
+        if (active) {
+          setState({ loading: false, products, name, description, error: "" });
+          if (name) {
+            fetchAnimeSeriesArtwork([name]).then((artMap) => {
+              if (active && artMap[name]) setBannerImg(artMap[name]);
+            });
+          }
+        }
       })
       .catch((err) => {
         if (active)
@@ -2538,19 +2788,20 @@ export function SeriesDetailPage() {
             loading: false,
             products: [],
             name: location.state?.seriesName || "",
+            description: location.state?.seriesDescription || "",
             error: messageFrom(err),
           });
       });
     return () => { active = false; };
-  }, [id, location.state?.seriesName]);
+  }, [id, location.state?.seriesName, location.state?.seriesDescription]);
 
   if (state.loading) return <Loading />;
   if (state.error) {
     return (
       <Page eyebrow="Series" title={state.name || "Series Details"}>
         <Notice>{state.error}</Notice>
-        <Link to="/series" className="mt-4 inline-block text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:underline">
-          ← Back to series index
+        <Link to="/series" className="mt-4 inline-block text-xs font-bold uppercase tracking-wider text-[#FF640A] hover:underline">
+          ← Back to The Drop
         </Link>
       </Page>
     );
@@ -2560,16 +2811,51 @@ export function SeriesDetailPage() {
     <Page
       eyebrow="Series Showcase"
       title={state.name || "Series Details"}
-      subtitle={`Displaying all verified pieces registered under ${state.name}.`}
+      subtitle={state.description || `Displaying all verified collectibles registered under ${state.name}.`}
       actions={
-        <Link
-          to="/series"
-          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:underline"
-        >
-          <span>← All Series</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {state.products.length > 0 && (
+            <Link
+              to={`/shop?series=${id}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FF640A] px-4 py-2 text-xs font-bold text-black hover:bg-[#E05200] transition-colors"
+            >
+              <span>Filter in Shop</span>
+              <ArrowRight size={13} />
+            </Link>
+          )}
+          <Link
+            to="/series"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white hover:text-[#FF640A] transition-colors"
+          >
+            <span>← All Series</span>
+          </Link>
+        </div>
       }
     >
+      {bannerImg && (
+        <div className="relative mb-8 h-44 sm:h-56 w-full overflow-hidden rounded-[12px] bg-[#141519]">
+          <img
+            src={bannerImg}
+            alt={state.name}
+            className="h-full w-full object-cover object-center opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+          <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
+            <div>
+              <span className="inline-block rounded bg-[#FF640A] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">
+                Official Series Collection
+              </span>
+              <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-white">
+                {state.name}
+              </h2>
+            </div>
+            <span className="rounded bg-black/70 px-3 py-1 font-mono text-xs font-bold text-white">
+              {state.products.length} {state.products.length === 1 ? "Item" : "Items"}
+            </span>
+          </div>
+        </div>
+      )}
+
       {state.products.length ? (
         <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
           {state.products.map((product) => (
@@ -2581,17 +2867,62 @@ export function SeriesDetailPage() {
           ))}
         </div>
       ) : (
-        <p className="border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 p-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
-          No products are currently listed for this series.
-        </p>
+        <div className="rounded-[12px] border border-[#E5E2DA] bg-white dark:border-[#23252B] dark:bg-[#171920] p-12 text-center space-y-4">
+          <p className="text-base font-bold text-black dark:text-white">
+            New {state.name} collector figures are dropping soon.
+          </p>
+          <p className="text-xs text-[#59595B] dark:text-[#A0A0A8] max-w-md mx-auto">
+            There are currently no active listings in the {state.name} archive. Explore all available statues and chibi drops in the store.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FF640A] px-6 py-2.5 text-xs font-bold text-black hover:bg-[#E05200] transition-colors"
+            >
+              <span>Shop All Figures</span>
+              <ArrowRight size={14} />
+            </Link>
+            <Link
+              to="/series"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E5E2DA] px-6 py-2.5 text-xs font-bold text-black hover:border-[#FF640A] hover:text-[#FF640A] dark:border-[#2E313D] dark:text-white transition-colors"
+            >
+              <span>Back to The Drop</span>
+            </Link>
+          </div>
+        </div>
       )}
     </Page>
+  );
+}
+
+function BrandWordmark({ name }) {
+  const initials = String(name || "AS")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("");
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center bg-[#FBF9F3] px-5 text-center dark:bg-[#1E212B]">
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#FF640A] font-display text-sm font-extrabold tracking-tight text-black">
+          {initials}
+        </span>
+        <span className="font-display text-lg font-extrabold uppercase tracking-[0.06em] text-[#141519] dark:text-white">
+          {name}
+        </span>
+      </div>
+      <span className="mt-2 text-[9px] font-bold uppercase tracking-[0.22em] text-[#8E8774]">
+        Official Licensed Studio
+      </span>
+    </div>
   );
 }
 
 export function BrowsePage({ type }) {
   const { categories, brands, loading, error } = useCatalogue();
   const navigate = useNavigate();
+  const [failedBrandIds, setFailedBrandIds] = useState({});
 
   if (loading) return <Loading />;
 
@@ -2606,26 +2937,88 @@ export function BrowsePage({ type }) {
     >
       {error && <Notice>{error}</Notice>}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            onClick={() =>
-              navigate(`/shop?${type === "categories" ? "category" : "brand"}=${item.id}`)
-            }
-            className="group border border-zinc-200 bg-zinc-50 p-6 text-left transition-all hover:border-zinc-950 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-200 dark:hover:bg-zinc-950 cursor-pointer"
-          >
-            <p className="text-lg font-bold text-zinc-950 dark:text-white transition-colors">
-              {item.name}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 line-clamp-2">
-              {item.description || `Shop authentic items from ${item.name}.`}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white group-hover:translate-x-1 transition-transform">
-              <span>Explore Collection →</span>
-            </span>
-          </button>
-        ))}
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((item, idx) => {
+          const isCategory = type === "categories";
+          const rawImg = isCategory ? item.imageUrl : item.logoUrl;
+          const isRealBrandLogo =
+            !isCategory &&
+            Boolean(rawImg) &&
+            !rawImg.startsWith("data:image/svg+xml") &&
+            !rawImg.startsWith("/images/products/") &&
+            !rawImg.startsWith("/images/brands/") &&
+            rawImg !== "/images/hero-banner.jpg" &&
+            !failedBrandIds[item.id];
+
+          const fallback = isCategory ? categoryFallbackImage(item, idx) : null;
+          const cardImg = isCategory
+            ? rawImg && !rawImg.startsWith("data:image/svg+xml")
+              ? rawImg
+              : fallback
+            : rawImg;
+
+          return (
+            <button
+              key={item.id}
+              onClick={() =>
+                navigate(`/shop?${isCategory ? "category" : "brand"}=${item.id}`)
+              }
+              className="group overflow-hidden rounded-md border border-[#E2E4E9] bg-white text-left transition-all hover:border-[#F47521] hover:shadow-lg hover:shadow-[#F47521]/10 dark:border-[#23252B] dark:bg-[#141519] dark:hover:border-[#F47521] cursor-pointer flex flex-col"
+            >
+              {isCategory ? (
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-white dark:bg-[#1C1F28] p-2">
+                  <img
+                    src={cardImg}
+                    alt={item.name}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                    onError={(e) => {
+                      if (fallback && e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
+                  />
+                  <span className="absolute top-2.5 left-2.5 rounded bg-black/80 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#2ABDBB]">
+                    Category
+                  </span>
+                </div>
+              ) : (
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E2E4E9] bg-white dark:border-[#23252B]">
+                  {isRealBrandLogo ? (
+                    <img
+                      src={cardImg}
+                      alt={item.name}
+                      loading="lazy"
+                      className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-105"
+                      onError={() =>
+                        setFailedBrandIds((prev) => ({ ...prev, [item.id]: true }))
+                      }
+                    />
+                  ) : (
+                    <BrandWordmark name={item.name} />
+                  )}
+                  <span className="absolute top-2.5 left-2.5 rounded bg-black/80 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#2ABDBB]">
+                    Official Studio
+                  </span>
+                </div>
+              )}
+
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <p className="text-base font-extrabold text-[#141519] dark:text-white group-hover:text-[#F47521] transition-colors">
+                    {item.name}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#59595B] dark:text-[#A0A0A8] line-clamp-2">
+                    {item.description || `Shop authentic anime collectibles from ${item.name}.`}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F47521] group-hover:translate-x-1 transition-transform">
+                  <span>Explore Collection →</span>
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {!items.length && (

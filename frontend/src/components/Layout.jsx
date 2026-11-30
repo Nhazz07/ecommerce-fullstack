@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
   ArrowRight,
+  ChevronRight,
+  Globe,
   Heart,
   LogOut,
   Menu,
@@ -23,11 +25,12 @@ export const money = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value || 0));
 
 export function Layout({ children }) {
-  const { cart, user, signOut, openCartDrawer, wishlists, theme, setTheme } = useContext(StoreContext);
+  const { cart, user, signOut, openCartDrawer, wishlists, theme, setTheme, showToast } = useContext(StoreContext);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [term, setTerm] = useState("");
+  const [newsletterEmail, setNewsletterEmail] = useState("");
   const searchInputRef = useRef(null);
   const accountMenuRef = useRef(null);
   const navigate = useNavigate();
@@ -41,7 +44,6 @@ export function Layout({ children }) {
     ? wishlists.reduce((total, list) => total + (list.productIds?.length || 0), 0)
     : 0;
 
-  // Close account dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
@@ -52,7 +54,6 @@ export function Layout({ children }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Close mobile menu and dropdowns on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setSearchOpen(false);
@@ -83,70 +84,103 @@ export function Layout({ children }) {
     navigate("/", { replace: true });
   };
 
-  const links = [
-    { label: "Shop", to: "/shop" },
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    showToast("You're on the list for exclusive anime drops!", "success", "Subscribed");
+    setNewsletterEmail("");
+  };
+
+  const leftLinks = [
+    { label: "The Drop", to: "/series" },
+    { label: "Shop All", to: "/shop" },
     { label: "Categories", to: "/categories" },
     { label: "Brands", to: "/brands" },
-    { label: "Series", to: "/series" },
+  ];
+
+  const mobileLinks = [
+    ...leftLinks,
     ...(user ? [{ label: "Orders", to: "/orders" }] : []),
   ];
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50 selection:bg-zinc-950 selection:text-white dark:selection:bg-white dark:selection:text-zinc-950 transition-colors duration-200">
-      {/* Top Announcement Bar */}
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FBF9F3] text-[#151515] dark:bg-[#0D0E12] dark:text-white selection:bg-[#FF640A] selection:text-black transition-colors duration-200">
+      {/* Exact Crunchyroll Store 48px Black Top Announcement Bar */}
       <aside
-        aria-label="Announcement"
-        className="relative z-40 border-b border-zinc-200 bg-zinc-100 py-2 text-center text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+        aria-label="Membership banner"
+        className="relative z-40 flex h-12 items-center bg-black text-white"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-center px-4">
-          <span className="flex items-center gap-3">
-            <span>Complimentary Express Shipping Over $150</span>
-            <span className="hidden sm:inline text-zinc-400 dark:text-zinc-600">/</span>
-            <span className="hidden sm:inline text-zinc-500 dark:text-zinc-400">Authenticated Japanese Editions</span>
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
+          <span className="truncate text-xs sm:text-[15px] font-bold tracking-normal text-white">
+            Exclusively for Mega and Ultimate Fans.
           </span>
+          <Link
+            to="/shop"
+            className="ml-4 inline-flex shrink-0 items-center gap-0.5 text-xs sm:text-[15px] font-bold text-[#FF640A] hover:underline"
+          >
+            <span>Learn More</span>
+            <ChevronRight size={15} strokeWidth={2.5} />
+          </Link>
         </div>
       </aside>
 
-      {/* Main Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/95 transition-colors duration-200">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand Logo & Desktop Nav */}
-          <div className="flex items-center gap-10">
-            <Link to="/" className="flex flex-col tracking-tight group">
-              <span className="font-display text-lg sm:text-xl font-bold tracking-[0.26em] text-zinc-950 dark:text-white">
-                ANTEIKU
-              </span>
-              <span className="-mt-0.5 text-[8px] font-semibold uppercase tracking-[0.38em] text-zinc-500 dark:text-zinc-400">
-                Tokyo Archive
-              </span>
-            </Link>
+      {/* Exact Crunchyroll Store 72px White Header (elevation 0, centered brand) */}
+      <header className="sticky top-0 z-30 bg-white dark:bg-[#171920] transition-colors duration-200">
+        <div className="mx-auto grid h-[72px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 lg:px-10">
+          {/* Left Navigation Links with #8E8774 vertical dividers */}
+          <div className="flex items-center">
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="icon-button md:hidden"
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
 
-            {/* Desktop Navigation */}
             <nav
               aria-label="Main Navigation"
-              className="hidden md:flex items-center gap-7 text-[11px] font-semibold tracking-[0.16em] uppercase"
+              className="hidden md:flex items-center text-[17px] leading-none font-bold"
             >
-              {links.map(({ label, to }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className={({ isActive }) =>
-                    `relative py-2 transition-colors duration-150 ${
-                      isActive
-                        ? "text-zinc-950 dark:text-white after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-zinc-950 dark:after:bg-white"
-                        : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-                    }`
-                  }
-                >
-                  {label}
-                </NavLink>
+              {leftLinks.map(({ label, to }, idx) => (
+                <div key={to} className="flex items-center">
+                  {idx > 0 && (
+                    <span className="mx-4 h-4 w-px bg-[#8E8774]/60 dark:bg-[#2E313D]" aria-hidden="true" />
+                  )}
+                  <NavLink
+                    to={to}
+                    className={({ isActive }) =>
+                      `transition-colors duration-150 ${
+                        isActive
+                          ? "text-[#FF640A]"
+                          : "text-black hover:text-[#FF640A] dark:text-white dark:hover:text-[#FF640A]"
+                      }`
+                    }
+                  >
+                    {label}
+                  </NavLink>
+                </div>
               ))}
             </nav>
           </div>
 
-          {/* Right Action Bar: Search, Theme Switcher, Wishlist, Account, Cart */}
-          <div className="flex items-center gap-1 sm:gap-1.5">
-            {/* Search Input / Toggle */}
+          {/* Center Brand Wordmark (Exact Crunchyroll Store centered logo lockup) */}
+          <Link to="/" className="flex items-center justify-center gap-2 group">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF640A] text-white font-display font-bold text-base group-hover:bg-[#E05200] transition-colors">
+              A
+            </span>
+            <span className="flex items-baseline gap-1.5 leading-none">
+              <span className="font-display text-2xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#FF640A]">
+                anteiku
+              </span>
+              <span className="font-display text-base sm:text-lg font-bold tracking-[-0.02em] text-black dark:text-white">
+                store
+              </span>
+            </span>
+          </Link>
+
+          {/* Right Action Bar */}
+          <div className="flex items-center justify-end gap-1 sm:gap-2">
             {searchOpen ? (
               <form onSubmit={goSearch} className="relative hidden sm:flex items-center">
                 <input
@@ -154,113 +188,72 @@ export function Layout({ children }) {
                   type="text"
                   value={term}
                   onChange={(e) => setTerm(e.target.value)}
-                  placeholder="Search archive..."
-                  className="h-9 w-56 lg:w-64 border border-zinc-950 bg-white pl-3 pr-8 text-xs text-zinc-950 placeholder:text-zinc-400 outline-none dark:border-zinc-200 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 transition-all duration-200"
+                  placeholder="Search accessories..."
+                  className="h-9 w-44 lg:w-56 rounded-full border border-[#FF640A] bg-[#FBF9F3] pl-3.5 pr-8 text-xs text-black placeholder:text-[#8E8774] outline-none dark:bg-[#22252E] dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
                   aria-label="Close search"
-                  className="absolute right-2 text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                  className="absolute right-2.5 text-[#8E8774] hover:text-[#FF640A]"
                 >
-                  <X size={14} />
+                  <X size={13} />
                 </button>
               </form>
-            ) : (
-              <button
-                type="button"
-                aria-label="Open search bar"
-                onClick={handleSearchToggle}
-                className="icon-button hidden sm:grid"
-                title="Search"
-              >
-                <Search size={17} strokeWidth={1.75} />
-              </button>
-            )}
+            ) : null}
 
-            {/* Theme Mode Switcher Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              aria-pressed={isDark}
-              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex h-9 items-center gap-2 border border-zinc-200 bg-zinc-50 px-2.5 sm:px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-900 hover:border-zinc-950 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-200 dark:hover:bg-zinc-800 transition-colors"
-            >
-              {isDark ? (
-                <>
-                  <Sun size={14} strokeWidth={1.9} />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon size={14} strokeWidth={1.9} />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
-            </button>
-
-            {/* Wishlist Link */}
-            <Link
-              aria-label="Wishlist"
-              to="/wishlist"
-              className="relative icon-button"
-              title="Saved Wishlist"
-            >
-              <Heart size={17} strokeWidth={1.75} />
-              {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center bg-zinc-950 px-1 text-[9px] font-bold text-white dark:bg-white dark:text-zinc-950">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-
-            {/* Account Dropdown */}
+            {/* Log In / Account */}
             {user ? (
-              <div className="relative" ref={accountMenuRef}>
+              <div className="relative flex items-center" ref={accountMenuRef}>
                 <button
                   type="button"
                   aria-label="Account menu"
                   aria-haspopup="menu"
                   aria-expanded={accountOpen}
                   onClick={() => setAccountOpen(!accountOpen)}
-                  className={`icon-button ${
-                    accountOpen ? "bg-zinc-100 dark:bg-zinc-800" : ""
-                  }`}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 text-[17px] leading-none font-bold text-black hover:text-[#FF640A] dark:text-white dark:hover:text-[#FF640A] transition-colors"
                 >
-                  <User size={17} strokeWidth={1.75} />
+                  <User size={16} />
+                  <span className="max-w-[96px] truncate">{user.username || "Account"}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  onClick={() => setAccountOpen(!accountOpen)}
+                  className="icon-button sm:hidden"
+                >
+                  <User size={19} />
                 </button>
 
                 {accountOpen && (
                   <div
                     role="menu"
                     aria-label="Account options"
-                    className="absolute right-0 top-full z-40 mt-2 w-56 border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-800 dark:bg-zinc-950"
+                    className="absolute right-0 top-full z-40 mt-2 w-56 rounded-lg border border-[#E5E2DA] bg-white p-1.5 shadow-xl dark:border-[#262933] dark:bg-[#171920]"
                   >
-                    <div className="border-b border-zinc-200 px-3 py-2.5 dark:border-zinc-800">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-                        Account
+                    <div className="border-b border-[#E5E2DA] px-3 py-2.5 dark:border-[#262933]">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#FF640A]">
+                        Member Profile
                       </p>
-                      <p className="mt-0.5 truncate text-xs font-semibold text-zinc-950 dark:text-white">
+                      <p className="mt-0.5 truncate text-xs font-bold text-black dark:text-white">
                         {user.username || user.email || "Collector"}
                       </p>
                     </div>
-
                     <div className="py-1">
                       <Link
                         role="menuitem"
                         to="/account"
                         onClick={() => setAccountOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white transition-colors"
+                        className="flex items-center gap-2.5 rounded px-3 py-2 text-xs font-semibold text-[#59595B] hover:bg-[#FBF9F3] hover:text-[#FF640A] dark:text-[#D4D4D8] dark:hover:bg-[#22252E]"
                       >
                         <User size={14} />
-                        <span>Profile & Addresses</span>
+                        <span>Profile &amp; Addresses</span>
                       </Link>
                       <Link
                         role="menuitem"
                         to="/orders"
                         onClick={() => setAccountOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white transition-colors"
+                        className="flex items-center gap-2.5 rounded px-3 py-2 text-xs font-semibold text-[#59595B] hover:bg-[#FBF9F3] hover:text-[#FF640A] dark:text-[#D4D4D8] dark:hover:bg-[#22252E]"
                       >
                         <Package size={14} />
                         <span>Order History</span>
@@ -269,19 +262,18 @@ export function Layout({ children }) {
                         role="menuitem"
                         to="/wishlist"
                         onClick={() => setAccountOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white transition-colors"
+                        className="flex items-center gap-2.5 rounded px-3 py-2 text-xs font-semibold text-[#59595B] hover:bg-[#FBF9F3] hover:text-[#FF640A] dark:text-[#D4D4D8] dark:hover:bg-[#22252E]"
                       >
                         <Heart size={14} />
                         <span>Wishlist</span>
                       </Link>
                     </div>
-
-                    <div className="border-t border-zinc-200 pt-1 dark:border-zinc-800">
+                    <div className="border-t border-[#E5E2DA] pt-1 dark:border-[#262933]">
                       <button
                         role="menuitem"
                         type="button"
                         onClick={logOut}
-                        className="flex w-full items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white transition-colors"
+                        className="flex w-full items-center gap-2.5 rounded px-3 py-2 text-xs font-semibold text-[#8E8774] hover:bg-[#FBF9F3] hover:text-[#FF640A] dark:hover:bg-[#22252E]"
                       >
                         <LogOut size={14} />
                         <span>Sign Out</span>
@@ -292,14 +284,64 @@ export function Layout({ children }) {
               </div>
             ) : (
               <Link
-                aria-label="Sign in"
                 to="/login"
-                className="icon-button"
-                title="Sign In"
+                className="hidden sm:inline-flex items-center px-2 py-1 text-[17px] leading-none font-bold text-black hover:text-[#FF640A] dark:text-white dark:hover:text-[#FF640A] transition-colors"
               >
-                <User size={17} strokeWidth={1.75} />
+                Log In
               </Link>
             )}
+
+            <span className="hidden sm:inline-block mx-1 h-4 w-px bg-[#8E8774]/60 dark:bg-[#2E313D]" aria-hidden="true" />
+
+            {/* Search Icon */}
+            {!searchOpen && (
+              <button
+                type="button"
+                aria-label="Open search bar"
+                onClick={handleSearchToggle}
+                className="icon-button hidden sm:grid"
+                title="Search"
+              >
+                <Search size={19} strokeWidth={2} />
+              </button>
+            )}
+
+            {/* Locale indicator like Crunchyroll Store (EN) */}
+            <span className="hidden lg:inline-flex items-center gap-1 px-1.5 text-xs font-bold text-black dark:text-white select-none">
+              <Globe size={16} strokeWidth={1.8} />
+              <span>EN</span>
+            </span>
+
+            {/* Theme Mode Switcher */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              aria-pressed={isDark}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className="icon-button"
+            >
+              {isDark ? (
+                <Sun size={18} strokeWidth={2} className="text-[#FF640A]" />
+              ) : (
+                <Moon size={18} strokeWidth={2} />
+              )}
+            </button>
+
+            {/* Wishlist Link */}
+            <Link
+              aria-label="Wishlist"
+              to="/wishlist"
+              className="relative icon-button hidden sm:grid"
+              title="Saved Wishlist"
+            >
+              <Heart size={18} strokeWidth={2} />
+              {wishlistCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#2ABDBB] px-1 text-[9px] font-bold text-black">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
 
             {/* Shopping Bag Button */}
             <button
@@ -309,68 +351,52 @@ export function Layout({ children }) {
               className="relative icon-button"
               title="Shopping Bag"
             >
-              <ShoppingBag size={17} strokeWidth={1.75} />
+              <ShoppingBag size={19} strokeWidth={2} />
               {count > 0 && (
-                <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center bg-zinc-950 px-1 text-[9px] font-bold text-white dark:bg-white dark:text-zinc-950">
+                <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF640A] px-1 text-[10px] font-bold text-black">
                   {count}
                 </span>
               )}
-            </button>
-
-            {/* Mobile Menu Toggle Button */}
-            <button
-              type="button"
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="icon-button md:hidden"
-            >
-              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="border-t border-zinc-200 bg-white px-4 py-6 md:hidden dark:border-zinc-800 dark:bg-zinc-950">
+          <div className="border-t border-[#E5E2DA] bg-white px-4 py-6 md:hidden dark:border-[#262933] dark:bg-[#171920]">
             <form
               onSubmit={goSearch}
-              className="mb-5 flex border border-zinc-200 bg-white focus-within:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:focus-within:border-zinc-200"
+              className="mb-5 flex rounded-full border border-[#E5E2DA] bg-[#FBF9F3] focus-within:border-[#FF640A] dark:border-[#2E313D] dark:bg-[#22252E]"
             >
               <input
                 aria-label="Search products"
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-xs text-zinc-950 placeholder:text-zinc-400 outline-none dark:text-white dark:placeholder:text-zinc-500"
-                placeholder="Search collection..."
+                className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-sm text-black placeholder:text-[#8E8774] outline-none dark:text-white"
+                placeholder="Search anime accessories..."
               />
-              <button
-                type="submit"
-                aria-label="Search"
-                className="px-3 text-zinc-950 hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800"
-              >
-                <Search size={16} />
+              <button type="submit" aria-label="Search" className="px-4 text-[#FF640A]">
+                <Search size={17} />
               </button>
             </form>
 
             <nav
               aria-label="Mobile Navigation"
-              className="divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800"
+              className="divide-y divide-[#E5E2DA] border-y border-[#E5E2DA] dark:divide-[#262933] dark:border-[#262933]"
             >
-              {links.map(({ label, to }) => (
+              {mobileLinks.map(({ label, to }) => (
                 <NavLink
                   key={to}
                   to={to}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center justify-between py-3.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors ${
-                      isActive
-                        ? "text-zinc-950 font-bold dark:text-white"
-                        : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                    `flex items-center justify-between py-3.5 text-base font-bold transition-colors ${
+                      isActive ? "text-[#FF640A]" : "text-black hover:text-[#FF640A] dark:text-white"
                     }`
                   }
                 >
                   <span>{label}</span>
-                  <ArrowRight size={14} className="text-zinc-400" />
+                  <ArrowRight size={15} className="text-[#FF640A]" />
                 </NavLink>
               ))}
             </nav>
@@ -381,15 +407,15 @@ export function Layout({ children }) {
                   <Link
                     to="/account"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2 py-2 text-xs font-semibold text-zinc-950 dark:text-white"
+                    className="flex items-center gap-2 py-2 text-sm font-bold text-black dark:text-white"
                   >
-                    <User size={15} />
+                    <User size={15} className="text-[#FF640A]" />
                     <span>My Account ({user.username || user.email})</span>
                   </Link>
                   <button
                     type="button"
                     onClick={logOut}
-                    className="flex items-center gap-2 py-2 text-left text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                    className="flex items-center gap-2 py-2 text-left text-sm font-semibold text-[#8E8774] hover:text-[#FF640A]"
                   >
                     <LogOut size={15} />
                     <span>Sign Out</span>
@@ -399,10 +425,9 @@ export function Layout({ children }) {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 border border-zinc-950 bg-zinc-950 py-3 text-xs font-bold uppercase tracking-widest text-white hover:bg-zinc-800 dark:border-white dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
+                  className="flex items-center justify-center rounded-full bg-[#FF640A] py-3 text-sm font-bold text-black hover:bg-[#E05200] transition-colors"
                 >
-                  <User size={14} />
-                  <span>Sign In / Register</span>
+                  Log In / Create Account
                 </Link>
               )}
             </div>
@@ -418,94 +443,91 @@ export function Layout({ children }) {
       <QuickViewModal />
       <ToastContainer />
 
-      {/* Minimalist Architectural Footer */}
-      <footer className="mt-24 w-full border-t border-zinc-200 bg-zinc-50 text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 transition-colors duration-200">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-12 md:grid-cols-4 lg:gap-16">
-            {/* Brand Information */}
-            <div className="md:col-span-2 space-y-4">
-              <Link to="/" className="inline-block">
-                <span className="font-display text-2xl font-bold tracking-[0.26em] text-zinc-950 dark:text-white">
-                  ANTEIKU
-                </span>
-                <span className="block text-[9px] font-semibold uppercase tracking-[0.36em] text-zinc-500 dark:text-zinc-400">
-                  Tokyo Anime Collection
-                </span>
-              </Link>
-              <p className="max-w-md text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                Curated official Japanese anime collectables, museum-grade statues,
-                and limited edition figures. Built on uncompromising authenticity,
-                monochromatic clarity, and meticulous craftsmanship.
+      {/* Exact Crunchyroll Store Pure Black (#000000) Footer */}
+      <footer className="mt-0 w-full bg-black text-white">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_1.4fr] lg:gap-16">
+            {/* Left: Mailing List Signup */}
+            <div className="space-y-4">
+              <h2 className="font-display text-[28px] font-bold leading-tight text-[#D4D4D8]">
+                Join our mailing list
+              </h2>
+              <p className="max-w-md text-[14px] leading-relaxed text-[#D4D4D8]">
+                Get early access to exclusive anime accessories, member-only drops, and official Tokyo studio releases.
               </p>
-              <div className="pt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-900 dark:text-zinc-200">
-                Official Studio Licensed Products
+              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 pt-1 max-w-md">
+                <input
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Enter your email address"
+                  className="h-11 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-[#BBBBBB] outline-none focus:border-[#FF640A]"
+                />
+                <button
+                  type="submit"
+                  className="h-11 shrink-0 rounded-full bg-[#FF640A] px-7 text-[15px] font-bold text-black hover:bg-[#E05200] transition-colors"
+                >
+                  Subscribe
+                </button>
+              </form>
+              <p className="text-[12px] leading-relaxed text-[#BBBBBB] max-w-md">
+                By subscribing, you agree to receive store drop announcements and promotional offers. Unsubscribe anytime.
+              </p>
+            </div>
+
+            {/* Right: 3-Column Navigation Grid (#FF640A headings, #FFFFFF links) */}
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+              <div className="space-y-3">
+                <p className="font-display text-[14px] font-bold text-[#FF640A]">
+                  Shop
+                </p>
+                <ul className="space-y-2.5 text-[14px] sm:text-[15px]">
+                  <li><Link to="/shop" className="text-white hover:text-[#FF640A] transition-colors">Shop All</Link></li>
+                  <li><Link to="/series" className="text-white hover:text-[#FF640A] transition-colors">The Drop / Series</Link></li>
+                  <li><Link to="/categories" className="text-white hover:text-[#FF640A] transition-colors">Categories</Link></li>
+                  <li><Link to="/brands" className="text-white hover:text-[#FF640A] transition-colors">Official Brands</Link></li>
+                </ul>
               </div>
-            </div>
 
-            {/* Collection Column */}
-            <div className="space-y-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-950 dark:text-white">
-                Collection
-              </p>
-              <ul className="space-y-2.5 text-xs">
-                <li>
-                  <Link to="/shop" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    All Products
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/categories" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    Categories
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/brands" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    Official Brands
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/series" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    Anime Series
-                  </Link>
-                </li>
-              </ul>
-            </div>
+              <div className="space-y-3">
+                <p className="font-display text-[14px] font-bold text-[#FF640A]">
+                  Information
+                </p>
+                <ul className="space-y-2.5 text-[14px] sm:text-[15px]">
+                  <li><Link to="/orders" className="text-white hover:text-[#FF640A] transition-colors">Order Status</Link></li>
+                  <li><Link to="/wishlist" className="text-white hover:text-[#FF640A] transition-colors">Saved Wishlist</Link></li>
+                  <li><Link to="/account" className="text-white hover:text-[#FF640A] transition-colors">My Account</Link></li>
+                  <li><Link to="/cart" className="text-white hover:text-[#FF640A] transition-colors">Shopping Bag</Link></li>
+                </ul>
+              </div>
 
-            {/* Client Services */}
-            <div className="space-y-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-950 dark:text-white">
-                Client Services
-              </p>
-              <ul className="space-y-2.5 text-xs">
-                <li>
-                  <Link to="/orders" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    Order Tracking
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/wishlist" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    Saved Wishlist
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/account" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    Account Details
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/cart" className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors">
-                    Shopping Bag
-                  </Link>
-                </li>
-              </ul>
+              <div className="space-y-3">
+                <p className="font-display text-[14px] font-bold text-[#FF640A]">
+                  About Anteiku
+                </p>
+                <ul className="space-y-2.5 text-[14px] sm:text-[15px]">
+                  <li><Link to="/shop" className="text-white hover:text-[#FF640A] transition-colors">Licensed Collectibles</Link></li>
+                  <li><Link to="/brands" className="text-white hover:text-[#FF640A] transition-colors">Studio Partners</Link></li>
+                  <li><Link to="/series" className="text-white hover:text-[#FF640A] transition-colors">Anime Index</Link></li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          {/* Bottom Bar */}
-          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-8 sm:flex-row text-[11px] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-            <p>© {new Date().getFullYear()} ANTEIKU. All rights reserved.</p>
-            <p className="uppercase tracking-[0.18em] text-[10px]">
-              Minimalist Monochrome Edition
+          {/* Lower Watermark & Copyright */}
+          <div className="mt-14 border-t border-white/15 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[14px] text-[#D4D4D8]">
+            <div className="flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF640A] text-white font-display font-bold text-xs">
+                A
+              </span>
+              <span className="font-display text-lg font-bold tracking-tight text-[#FF640A]">
+                anteiku
+              </span>
+              <span className="font-display text-sm font-bold text-white">store</span>
+            </div>
+            <p className="text-[13px] text-[#BBBBBB]">
+              © {new Date().getFullYear()}, Anteiku Store. All rights reserved.
             </p>
           </div>
         </div>

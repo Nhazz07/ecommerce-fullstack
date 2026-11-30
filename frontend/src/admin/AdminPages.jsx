@@ -1,8 +1,9 @@
 
 import { Edit3, Eye, MoreHorizontal, Plus, RefreshCw, Trash2, Upload, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { adminApi, adminError } from "./api";
+import { brandFallbackImage, imageOf } from "../components/ProductCard";
 
 const money = (value) =>
     new Intl.NumberFormat("en-US", {
@@ -103,6 +104,11 @@ function Dialog({ title, children, close }) {
 // Keep the latest loader without changing the identity of load.
 // This prevents inline loader functions from triggering endless refetches.
   function useLoad(loader) {
+    const loaderRef = useRef(loader);
+    useEffect(() => {
+      loaderRef.current = loader;
+    }, [loader]);
+
     const [state, setState] = useState({
       loading: true,
       error: "",
@@ -117,7 +123,7 @@ function Dialog({ title, children, close }) {
       }));
 
       try {
-        const data = await loader();
+        const data = await loaderRef.current();
 
         setState({
           loading: false,
@@ -135,14 +141,14 @@ function Dialog({ title, children, close }) {
 
         return null;
       }
-    }, [loader]);
+    }, []);
 
     useEffect(() => {
       let cancelled = false;
 
       async function initialLoad() {
         try {
-          const data = await loader();
+          const data = await loaderRef.current();
 
           if (!cancelled) {
             setState({
@@ -167,7 +173,7 @@ function Dialog({ title, children, close }) {
       return () => {
         cancelled = true;
       };
-    }, [loader]);
+    }, []);
 
     return {...state, load};
   }
@@ -176,7 +182,7 @@ function Dialog({ title, children, close }) {
   export function OverviewPage() {
     const {data, loading, error, load} = useLoad(() =>
         Promise.all([
-          adminApi.products(0, 100),
+          adminApi.allProducts(100),
           adminApi.orders(),
           adminApi.users(),
         ])
@@ -273,7 +279,7 @@ function Dialog({ title, children, close }) {
   }
 
   export function ProductsPage() {
-    const products = useLoad(() => adminApi.products(0, 100));
+    const products = useLoad(() => adminApi.allProducts(100));
 
     const lookups = useLoad(() =>
         Promise.all([
@@ -478,8 +484,17 @@ function Dialog({ title, children, close }) {
               {records.map((item) => (
                   <tr key={item.id}>
                     <td>
-                      <b>{item.name}</b>
-                      <small>{item.categoryName || "Uncategorized"}</small>
+                      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                        <img
+                          src={imageOf(item)}
+                          alt={item.name}
+                          style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px", border: "1px solid #e6e6e8", flexShrink: 0 }}
+                        />
+                        <div>
+                          <b>{item.name}</b>
+                          <small>{item.categoryName || "Uncategorized"}</small>
+                        </div>
+                      </div>
                     </td>
                     <td>{item.sku}</td>
                     <td>{money(item.price)}</td>
@@ -1683,10 +1698,25 @@ function Dialog({ title, children, close }) {
               </tr>
               </thead>
               <tbody>
-              {brands.data?.map((brand) => (
+              {brands.data?.map((brand) => {
+                  const brandImg =
+                    brand.logoUrl && !brand.logoUrl.startsWith("data:image/svg+xml")
+                      ? brand.logoUrl
+                      : brandFallbackImage(brand.name, brand.id);
+                  return (
                   <tr key={brand.id}>
                     <td>
-                      <b>{brand.name}</b>
+                      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                        <img
+                          src={brandImg}
+                          alt={brand.name}
+                          onError={(e) => {
+                            e.currentTarget.src = brandFallbackImage(brand.name, brand.id);
+                          }}
+                          style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px", border: "1px solid #e6e6e8", flexShrink: 0 }}
+                        />
+                        <b>{brand.name}</b>
+                      </div>
                     </td>
                     <td>{brand.description || "—"}</td>
                     <td>{brand.productId?.length || 0}</td>
@@ -1704,7 +1734,8 @@ function Dialog({ title, children, close }) {
                       </button>
                     </td>
                   </tr>
-              ))}
+                  );
+              })}
               </tbody>
             </table>
           </State>

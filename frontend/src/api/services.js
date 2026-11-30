@@ -14,6 +14,8 @@ export const catalogueApi = {
   },
   product: (id) => publicClient.get(`/api/product/${id}`).then(data),
   productsForSeries: (seriesId) => publicClient.get(`/api/product/series/${seriesId}`).then(data),
+  series: () => publicClient.get("/api/series").then(data),
+  seriesById: (id) => publicClient.get(`/api/series/${id}`).then(data),
   categories: () => publicClient.get("/api/category").then(data),
   brands: () => publicClient.get("/api/brand").then(data),
 };

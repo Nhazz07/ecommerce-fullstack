@@ -1,78 +1,181 @@
 /* eslint-disable react-refresh/only-export-components */
-import { Check, Eye, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Check, Crown, Eye, Heart, Plus } from "lucide-react";
 import { useContext, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { money } from "./Layout";
 import { StoreContext } from "../context/StoreContext";
 
-export const ANTEIKU_FALLBACK_IMAGE =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 750' width='600' height='750'%3E%3Crect width='100%25' height='100%25' fill='%23f4f4f5'/%3E%3Crect x='24' y='24' width='552' height='702' fill='none' stroke='%23d4d4d8' stroke-width='1'/%3E%3Cg transform='translate(300, 375)' text-anchor='middle'%3E%3Ccircle cx='0' cy='-30' r='48' fill='none' stroke='%2309090b' stroke-width='1.5' stroke-dasharray='4,4'/%3E%3Cpolygon points='0,-68 32,-20 0,28 -32,-20' fill='none' stroke='%2309090b' stroke-width='1.5'/%3E%3Ctext y='-20' font-family='sans-serif' font-size='28' font-weight='700' fill='%2309090b' letter-spacing='0.1em'%3EA%3C/text%3E%3Ctext y='65' font-family='sans-serif' font-size='16' font-weight='700' fill='%2309090b' letter-spacing='0.25em'%3EANTEIKU%3C/text%3E%3Ctext y='90' font-family='sans-serif' font-size='9' font-weight='600' fill='%2371717a' letter-spacing='0.2em'%3ETOKYO ARCHIVE%3C/text%3E%3C/g%3E%3C/svg%3E";
+export const CATEGORY_IMAGE_MAP = {
+  "scale figure": "/images/products/bleach-mugetsu-ichigo.jpg",
+  "figure": "/images/products/bleach-vasto-lorde-ichigo.jpg",
+  "statue": "/images/products/aot-eren-attack-titan-diorama.png",
+  "katana": "/images/products/bleach-renji-abarai-zabimaru.jpg",
+  "sword": "/images/products/bleach-renji-abarai-zabimaru.jpg",
+  "blade": "/images/products/aot-levi-vs-beast-titan.jpg",
+  "chibi": "/images/products/hxh-hisoka-chrollo-lookup-chibi.jpg",
+  "nendoroid": "/images/products/hxh-gon-nendoroid.jpg",
+  "plush": "/images/products/hxh-killua-nendoroid.jpg",
+  "apparel": "/images/products/hxh-killua-zoldyck-yoyo.jpg",
+  "hoodie": "/images/products/hxh-chrollo-lucilfer.jpg",
+  "shirt": "/images/products/hxh-kurapika-chain.jpg",
+  "manga": "/images/products/aot-eren-mikasa-armin-diorama.jpg",
+  "blu-ray": "/images/products/aot-erwin-levi-forest-statue.jpg",
+  "vinyl": "/images/products/bleach-ichigo-horn-of-salvation-chibi.jpg",
+  "keycap": "/images/products/hxh-adult-gon-freecss.jpg",
+  "gaming": "/images/products/aot-eren-attack-titan-diorama.png",
+  "pin": "/images/products/bleach-mugetsu-ichigo.jpg",
+  "badge": "/images/products/bleach-mugetsu-ichigo.jpg",
+  "keychain": "/images/products/bleach-renji-abarai-zabimaru.jpg",
+  "charm": "/images/products/bleach-renji-abarai-zabimaru.jpg",
+  "jewelry": "/images/products/hxh-kurapika-chain.jpg",
+  "ring": "/images/products/hxh-kurapika-chain.jpg",
+  "bag": "/images/products/hxh-chrollo-lucilfer.jpg",
+  "pouch": "/images/products/hxh-chrollo-lucilfer.jpg",
+  "headwear": "/images/products/hxh-killua-zoldyck-yoyo.jpg",
+  "cap": "/images/products/hxh-killua-zoldyck-yoyo.jpg",
+  "phone": "/images/products/hxh-hisoka-chrollo-lookup-chibi.jpg",
+  "tech": "/images/products/hxh-hisoka-chrollo-lookup-chibi.jpg",
+  "watch": "/images/products/hxh-adult-gon-freecss.jpg",
+  "timepiece": "/images/products/hxh-adult-gon-freecss.jpg",
+  "desk": "/images/products/aot-erwin-levi-forest-statue.jpg",
+  "stationery": "/images/products/aot-eren-mikasa-armin-diorama.jpg",
+};
+
+const ALL_PRODUCT_IMAGES = [
+  "/images/products/bleach-vasto-lorde-ichigo.jpg",
+  "/images/products/bleach-renji-abarai-zabimaru.jpg",
+  "/images/products/bleach-mugetsu-ichigo.jpg",
+  "/images/products/bleach-ichigo-horn-of-salvation-chibi.jpg",
+  "/images/products/hxh-kurapika-chain.jpg",
+  "/images/products/hxh-chrollo-lucilfer.jpg",
+  "/images/products/hxh-killua-zoldyck-yoyo.jpg",
+  "/images/products/hxh-hisoka-chrollo-lookup-chibi.jpg",
+  "/images/products/hxh-adult-gon-freecss.jpg",
+  "/images/products/hxh-gon-nendoroid.jpg",
+  "/images/products/hxh-killua-nendoroid.jpg",
+  "/images/products/aot-eren-mikasa-armin-diorama.jpg",
+  "/images/products/aot-eren-attack-titan-diorama.png",
+  "/images/products/aot-levi-vs-beast-titan.jpg",
+  "/images/products/aot-erwin-levi-forest-statue.jpg",
+];
+
+const SERIES_IMAGE_POOL = [
+  "/images/products/bleach-mugetsu-ichigo.jpg",
+  "/images/products/hxh-adult-gon-freecss.jpg",
+  "/images/products/aot-eren-attack-titan-diorama.png",
+  "/images/products/bleach-vasto-lorde-ichigo.jpg",
+  "/images/products/aot-levi-vs-beast-titan.jpg",
+  "/images/products/hxh-chrollo-lucilfer.jpg",
+];
+
+export const seriesFallbackImage = (name = "", id = 0) => {
+  const n = String(name).toLowerCase();
+  if (n.includes("bleach")) return "/images/products/bleach-mugetsu-ichigo.jpg";
+  if (n.includes("hunter")) return "/images/products/hxh-adult-gon-freecss.jpg";
+  if (n.includes("titan")) return "/images/products/aot-eren-attack-titan-diorama.png";
+  if (n.includes("berserk")) return "/images/products/bleach-vasto-lorde-ichigo.jpg";
+  if (n.includes("demon")) return "/images/products/bleach-renji-abarai-zabimaru.jpg";
+  if (n.includes("ghoul")) return "/images/products/hxh-chrollo-lucilfer.jpg";
+  if (n.includes("jujutsu")) return "/images/products/hxh-killua-zoldyck-yoyo.jpg";
+  if (n.includes("chainsaw")) return "/images/products/aot-levi-vs-beast-titan.jpg";
+  if (n.includes("naruto")) return "/images/products/hxh-kurapika-chain.jpg";
+  if (n.includes("one piece")) return "/images/products/aot-eren-mikasa-armin-diorama.jpg";
+  if (n.includes("evangelion")) return "/images/products/aot-erwin-levi-forest-statue.jpg";
+  if (n.includes("fullmetal")) return "/images/products/hxh-gon-nendoroid.jpg";
+  return SERIES_IMAGE_POOL[Math.abs(Number(id) || 0) % SERIES_IMAGE_POOL.length];
+};
+
+export const brandFallbackImage = () => null;
+
+export const ANTEIKU_FALLBACK_IMAGE = "/images/products/bleach-vasto-lorde-ichigo.jpg";
+
+export const categoryFallbackImage = (productOrName, fallbackIndex = 0) => {
+  const text =
+    typeof productOrName === "string"
+      ? productOrName.toLowerCase()
+      : `${productOrName?.categoryName || ""} ${productOrName?.name || ""}`.toLowerCase();
+
+  for (const [keyword, img] of Object.entries(CATEGORY_IMAGE_MAP)) {
+    if (text.includes(keyword)) return img;
+  }
+
+  const idNum = Number(productOrName?.id ?? fallbackIndex ?? 0);
+  const hash =
+    idNum ||
+    [...text].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 997, 7);
+  return ALL_PRODUCT_IMAGES[Math.abs(hash) % ALL_PRODUCT_IMAGES.length];
+};
 
 export const imageOf = (product) => {
   const images = product?.productImages;
-  if (!images || !images.length) return ANTEIKU_FALLBACK_IMAGE;
-  const sorted = [...images].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
-  return sorted[0]?.imageUrl || ANTEIKU_FALLBACK_IMAGE;
+  if (images && images.length > 0) {
+    const sorted = [...images].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+    const url = sorted[0]?.imageUrl;
+    if (url && !url.startsWith("data:image/svg+xml")) {
+      return url;
+    }
+  }
+  return categoryFallbackImage(product);
 };
 
 export function ProductStatusBadge({ status, isNew, isLimited }) {
   if (status === "INACTIVE" || status === "UNAVAILABLE") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] bg-zinc-100 text-zinc-500 border border-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-700">
+      <span className="inline-flex h-6 items-center rounded-[6px] bg-[#D8D8D8] px-2 text-[11px] font-bold uppercase tracking-[0.4px] text-black dark:bg-[#262933] dark:text-[#A0A0A8]">
         Archived
       </span>
     );
   }
   if (status === "OUT_OF_STOCK") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950">
+      <span className="inline-flex h-6 items-center rounded-[6px] bg-[#D8D8D8] px-2 text-[11px] font-bold uppercase tracking-[0.4px] text-black dark:bg-[#262933] dark:text-white">
         Sold Out
       </span>
     );
   }
-  if (isLimited) {
-    return (
-      <span className="inline-flex items-center px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] bg-white text-zinc-950 border border-zinc-950 dark:bg-zinc-950 dark:text-white dark:border-white">
-        Limited
-      </span>
-    );
-  }
-  if (isNew) {
-    return (
-      <span className="inline-flex items-center px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950">
-        New
-      </span>
-    );
-  }
-  return null;
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {isLimited && (
+        <span className="inline-flex h-6 items-center gap-1 rounded-[6px] bg-[#D8D8D8] px-2 text-[11px] font-bold uppercase leading-none tracking-[0.4px] text-black dark:bg-[#262933] dark:text-white">
+          <Crown size={11} strokeWidth={2.2} />
+          Exclusive
+        </span>
+      )}
+      {isNew && (
+        <span className="inline-flex h-6 items-center rounded-[6px] bg-[#D8D8D8] px-2 text-[11px] font-bold uppercase leading-none tracking-[0.4px] text-black dark:bg-[#262933] dark:text-white">
+          New Drop
+        </span>
+      )}
+    </div>
+  );
 }
 
 export function ProductCardSkeleton() {
   return (
-    <div className="group relative flex flex-col">
-      <div className="skeleton-shimmer aspect-[4/5] w-full border border-zinc-200 dark:border-zinc-800" />
-      <div className="pt-3.5 space-y-2.5">
-        <div className="skeleton-shimmer h-3 w-20" />
-        <div className="skeleton-shimmer h-4 w-4/5" />
-        <div className="skeleton-shimmer h-4 w-16" />
-        <div className="skeleton-shimmer h-10 w-full mt-2" />
+    <div className="flex flex-col rounded-[8px] bg-white p-3.5 dark:bg-[#171920]">
+      <div className="flex justify-between mb-3">
+        <div className="skeleton-shimmer h-6 w-20 rounded-[6px]" />
+        <div className="skeleton-shimmer h-6 w-6 rounded-full" />
+      </div>
+      <div className="skeleton-shimmer aspect-square w-full rounded-[6px]" />
+      <div className="mt-4 flex flex-col items-center space-y-2">
+        <div className="skeleton-shimmer h-4 w-4/5 rounded" />
+        <div className="skeleton-shimmer h-4 w-16 rounded" />
       </div>
     </div>
   );
 }
 
 export function ProductCard({ product, onAdd }) {
-  const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [wishBusy, setWishBusy] = useState(false);
-  const [wishMessage, setWishMessage] = useState("");
   const { user, wishlists, isWishlisted, addWishlistProduct, removeWishlistProduct, openQuickView, showToast } =
     useContext(StoreContext);
   const navigate = useNavigate();
   const location = useLocation();
 
   const variants = product.productVariants || [];
-  const variant = variants.length === 1 ? variants[0] : null;
+  const primaryVariant = variants[0] || null;
   const unavailable = product.status !== "ACTIVE" || variants.length === 0;
   const needsOptions = !unavailable && variants.length > 1;
   const wished = isWishlisted(product.id);
@@ -80,8 +183,9 @@ export function ProductCard({ product, onAdd }) {
   const isLimited =
     product.name?.toLowerCase().includes("limited") ||
     product.name?.toLowerCase().includes("exclusive") ||
-    Number(product.id) % 5 === 0;
+    Number(product.id) % 2 === 1;
   const isNew = Number(product.id) % 3 === 0;
+  const fallbackImg = categoryFallbackImage(product);
 
   const toggleWish = async (e) => {
     e.preventDefault();
@@ -95,7 +199,6 @@ export function ProductCard({ product, onAdd }) {
     }
     if (wishBusy) return;
     setWishBusy(true);
-    setWishMessage("");
     try {
       if (wished) {
         const list = wishlists?.find((entry) =>
@@ -103,198 +206,125 @@ export function ProductCard({ product, onAdd }) {
         );
         if (!list) throw new Error("Your wishlist is still loading. Please try again shortly.");
         await removeWishlistProduct(list.id, product.id);
-        const msg = "Removed from wishlist.";
-        setWishMessage(msg);
         showToast(product.name, "info", "Removed from Wishlist");
       } else {
         const result = await addWishlistProduct(product.id);
-        const msg = result.alreadySaved ? "Already in wishlist." : "Saved to wishlist.";
-        setWishMessage(msg);
         showToast(product.name, "success", result.alreadySaved ? "Already Saved" : "Saved to Wishlist");
       }
     } catch (error) {
-      const msg = error.message || "Could not update your wishlist. Please try again.";
-      setWishMessage(msg);
-      showToast(msg, "error", "Wishlist Notice");
+      showToast(error.message || "Could not update your wishlist.", "error", "Wishlist Notice");
     } finally {
       setWishBusy(false);
     }
   };
 
-  const add = (e) => {
-    e?.preventDefault();
-    if (!variant || unavailable || !onAdd) return;
-    onAdd(product, { ...variant, selectedQuantity: quantity });
-    setQuantity(1);
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 2000);
+  const handleQuickPlus = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (unavailable) return;
+    if (needsOptions) {
+      if (openQuickView) openQuickView(product);
+      else navigate(`/product/${product.id}`);
+      return;
+    }
+    if (primaryVariant && onAdd) {
+      onAdd(product, { ...primaryVariant, selectedQuantity: 1 });
+      setAdded(true);
+      window.setTimeout(() => setAdded(false), 1800);
+    }
   };
 
   const handleQuickView = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (openQuickView) {
-      openQuickView(product);
-    }
+    if (openQuickView) openQuickView(product);
   };
 
   return (
-    <article className="group relative flex flex-col">
-      {/* 4:5 Product Image Frame */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden border border-zinc-200 bg-zinc-50 transition-colors duration-200 group-hover:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:group-hover:border-zinc-200">
-        <Link to={`/product/${product.id}`} className="block h-full w-full">
+    <article className="group relative flex flex-col rounded-[8px] bg-white p-3.5 transition-transform duration-200 hover:-translate-y-0.5 dark:bg-[#171920]">
+      {/* Exact Crunchyroll Store Top Row: #D8D8D8 24px Badges + #FBF9F3/#FF640A Circle (+) */}
+      <div className="mb-2.5 flex min-h-[24px] items-center justify-between gap-2">
+        <ProductStatusBadge
+          status={unavailable ? "UNAVAILABLE" : undefined}
+          isNew={isNew}
+          isLimited={isLimited}
+        />
+
+        {!unavailable && (
+          <button
+            type="button"
+            onClick={handleQuickPlus}
+            aria-label={needsOptions ? `Choose options for ${product.name}` : `Quick add ${product.name} to bag`}
+            title={needsOptions ? "Select Edition" : "Quick Add to Bag"}
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-all duration-150 ${
+              added
+                ? "border-[#2ABDBB] bg-[#2ABDBB] text-black"
+                : "border-[#FF640A] bg-[#FBF9F3] text-[#FF640A] hover:bg-[#FF640A] hover:text-white dark:bg-[#22252E]"
+            }`}
+          >
+            {added ? <Check size={12} strokeWidth={2.8} /> : <Plus size={13} strokeWidth={2.5} />}
+          </button>
+        )}
+      </div>
+
+      {/* Product Image Area — Crisp White Background like Crunchyroll Store */}
+      <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-white">
+        <Link to={`/product/${product.id}`} className="flex h-full w-full items-center justify-center p-2">
           <img
             src={imageOf(product)}
             alt={product.productImages?.[0]?.altText || product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
             onError={(e) => {
-              e.currentTarget.src = ANTEIKU_FALLBACK_IMAGE;
+              if (e.currentTarget.src !== fallbackImg) {
+                e.currentTarget.src = fallbackImg;
+              }
             }}
           />
         </Link>
 
-        {/* Badges Overlay */}
-        <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1 pointer-events-none">
-          <ProductStatusBadge
-            status={unavailable ? "UNAVAILABLE" : undefined}
-            isNew={isNew}
-            isLimited={isLimited}
-          />
-        </div>
-
-        {/* Wishlist Button Overlay */}
-        <button
-          type="button"
-          aria-label={`${wished ? "Remove" : "Save"} ${product.name} ${wished ? "from" : "to"} wishlist`}
-          aria-pressed={wished}
-          disabled={wishBusy}
-          onClick={toggleWish}
-          className={`absolute top-2.5 right-2.5 z-10 flex h-8 w-8 items-center justify-center border transition-all duration-150 disabled:opacity-50 ${
-            wished
-              ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
-              : "bg-white/95 text-zinc-950 border-zinc-200 hover:border-zinc-950 dark:bg-zinc-950/90 dark:text-white dark:border-zinc-700 dark:hover:border-white"
-          }`}
-        >
-          <Heart size={14} fill={wished ? "currentColor" : "none"} strokeWidth={wished ? 2 : 1.75} />
-        </button>
-
-        {/* Quick View Button Hover Overlay */}
-        <div className="absolute inset-x-2.5 bottom-2.5 z-10 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 hidden sm:block">
+        {/* Subtle Hover Quick Actions (Wishlist & Quick View) */}
+        <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
           <button
             type="button"
             onClick={handleQuickView}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 transition-colors"
+            aria-label={`Quick view ${product.name}`}
+            title="Quick View"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/80 text-white hover:bg-[#FF640A] hover:text-black backdrop-blur-sm transition-colors"
           >
             <Eye size={13} />
-            Quick View
+          </button>
+          <button
+            type="button"
+            aria-label={`${wished ? "Remove" : "Save"} ${product.name} ${wished ? "from" : "to"} wishlist`}
+            aria-pressed={wished}
+            disabled={wishBusy}
+            onClick={toggleWish}
+            title={wished ? "Saved in Wishlist" : "Save to Wishlist"}
+            className={`flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-sm transition-colors ${
+              wished
+                ? "bg-[#FF640A] text-black"
+                : "bg-black/80 text-white hover:bg-[#FF640A] hover:text-black"
+            }`}
+          >
+            <Heart size={13} fill={wished ? "currentColor" : "none"} />
           </button>
         </div>
       </div>
 
-      {/* Product Details */}
-      <div className="flex flex-1 flex-col pt-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-            {product.brandName || product.categoryName || "ANTEIKU ARCHIVE"}
-          </p>
-          {product.seriesName && (
-            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 uppercase tracking-wider truncate max-w-[110px]">
-              {product.seriesName}
-            </span>
-          )}
-        </div>
-
+      {/* Exact Crunchyroll Store Centered DM Sans 14px Bold Title + DM Mono 14px Price */}
+      <div className="mt-3.5 flex flex-1 flex-col items-center justify-between text-center px-1">
         <Link
           to={`/product/${product.id}`}
-          className="mt-1 block text-sm font-semibold leading-snug tracking-tight text-zinc-950 dark:text-zinc-50 hover:underline underline-offset-4 line-clamp-2"
+          className="text-[14px] font-bold leading-[1.2] text-black dark:text-white group-hover:text-[#FF640A] transition-colors line-clamp-2"
         >
           {product.name}
         </Link>
 
-        {wishMessage && (
-          <p aria-live="polite" className="mt-1 text-[11px] font-medium text-zinc-900 dark:text-zinc-200">
-            {wishMessage}
-          </p>
-        )}
-
-        <div className="mt-1.5 flex items-baseline gap-2">
-          <span className="text-sm font-bold tracking-tight text-zinc-950 dark:text-white">
-            {money(variant?.price ?? product.price)}
+        <div className="mt-2 pt-0.5">
+          <span className="font-mono text-[14px] font-normal leading-[1.2] tracking-[0.4px] text-black dark:text-[#E5E5EA]">
+            {money(primaryVariant?.price ?? product.price)}
           </span>
-          {variant?.stockQuantity != null && variant.stockQuantity > 0 && variant.stockQuantity <= 3 && (
-            <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-              (Only {variant.stockQuantity} left)
-            </span>
-          )}
-        </div>
-
-        {/* Action Bottom Section */}
-        <div className="mt-auto pt-3.5">
-          {unavailable ? (
-            <div className="flex h-10 items-center justify-center border border-zinc-200 bg-zinc-50 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-              Unavailable
-            </div>
-          ) : needsOptions ? (
-            <Link
-              to={`/product/${product.id}`}
-              className="flex h-10 w-full items-center justify-center gap-1.5 border border-zinc-950 bg-transparent text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-950 transition-colors hover:bg-zinc-950 hover:text-white dark:border-zinc-200 dark:text-zinc-100 dark:hover:bg-white dark:hover:text-zinc-950"
-            >
-              Select Options
-            </Link>
-          ) : (
-            <div className="flex items-center gap-2">
-              {/* Stepper */}
-              <div className="flex h-10 items-center border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-                <button
-                  type="button"
-                  aria-label={`Decrease ${product.name} quantity`}
-                  disabled={quantity === 1}
-                  onClick={() => setQuantity((v) => Math.max(1, v - 1))}
-                  className="px-2.5 h-full flex items-center justify-center text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-30 transition-colors"
-                >
-                  <Minus size={13} />
-                </button>
-                <span
-                  aria-live="polite"
-                  className="w-7 text-center text-xs font-semibold tabular-nums text-zinc-950 dark:text-white"
-                >
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Increase ${product.name} quantity`}
-                  onClick={() => setQuantity((v) => v + 1)}
-                  className="px-2.5 h-full flex items-center justify-center text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition-colors"
-                >
-                  <Plus size={13} />
-                </button>
-              </div>
-
-              {/* Add to Cart button */}
-              <button
-                type="button"
-                onClick={add}
-                className={`flex h-10 flex-1 items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors ${
-                  added
-                    ? "bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-950"
-                    : "bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-                }`}
-              >
-                {added ? (
-                  <>
-                    <Check size={14} />
-                    <span>Added</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag size={13} />
-                    <span>Add</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </article>

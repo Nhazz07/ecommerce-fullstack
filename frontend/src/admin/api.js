@@ -26,6 +26,17 @@ export const adminApi = {
   user: (id) => adminClient.get(`/api/users/${id}`).then(unwrap),
   updateUserStatus: (id, status) => adminClient.patch(`/api/users/${id}/status`, {status}).then(unwrap),
   products: (page = 0, size = 100) => adminClient.get("/api/product/admin", { params: { page, size } }).then(unwrap),
+  allProducts: async (size = 100) => {
+    const firstPage = await adminClient.get("/api/product/admin", { params: { page: 0, size } }).then(unwrap);
+    const pageCount = Number(firstPage.totalPages) || 1;
+    const remaining = await Promise.all(
+      Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
+        adminClient.get("/api/product/admin", { params: { page: index + 1, size } }).then(unwrap)
+      )
+    );
+    const content = [firstPage, ...remaining].flatMap((p) => p.content || []);
+    return { ...firstPage, content, totalElements: firstPage.totalElements ?? content.length };
+  },
   product: (id) => adminClient.get(`/api/product/admin/${id}`).then(unwrap),
   productVariants: () => adminClient.get("/api/productVariant").then(unwrap),
   productVariant: (id) => adminClient.get(`/api/productVariant/${id}`).then(unwrap),
