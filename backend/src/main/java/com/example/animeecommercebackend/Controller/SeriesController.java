@@ -60,8 +60,6 @@ public class SeriesController {
 
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
-    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<ApiResponseDto<SeriesResponseDto>> getSeriesById(
             @PathVariable @Positive Long id){
 
@@ -79,8 +77,6 @@ public class SeriesController {
 
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
-    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<ApiResponseDto<List<SeriesResponseDto>>> getAllSeries(){
 
         List<SeriesResponseDto> series =

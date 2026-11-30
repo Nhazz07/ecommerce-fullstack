@@ -79,6 +79,8 @@ class AnimeEcommerceBackendApplicationTests {
 			assertThat(product.getStatus()).isEqualTo(ProductStatus.ACTIVE);
 			assertThat(product.getProductVariants()).isNotEmpty();
 			assertThat(product.getProductImages()).isNotEmpty();
+			product.getProductImages().forEach(img ->
+					assertThat(img.getImageUrl()).startsWith("/images/products/"));
 			product.getProductVariants().forEach(variant -> {
 				assertThat(variant.getInventory()).isNotNull();
 				assertThat(variant.getInventory().getAvailableQuantity()).isGreaterThan(0);
@@ -103,6 +105,11 @@ class AnimeEcommerceBackendApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.success").value(true))
 				.andExpect(jsonPath("$.data.length()").value(8));
+
+		mockMvc.perform(get("/api/series"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.success").value(true))
+				.andExpect(jsonPath("$.data.length()").value(12));
 	}
 
 	@Test
@@ -143,6 +150,6 @@ class AnimeEcommerceBackendApplicationTests {
 
 		mockMvc.perform(get("/api/series").header("Authorization", "Bearer " + token))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.data.length()").value(10));
+				.andExpect(jsonPath("$.data.length()").value(12));
 	}
 }

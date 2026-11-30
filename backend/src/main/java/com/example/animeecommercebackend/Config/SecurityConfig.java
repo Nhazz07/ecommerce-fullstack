@@ -85,7 +85,11 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/cart/**",
                                 "/api/brand",
+                                "/api/brand/**",
                                 "/api/category",
+                                "/api/category/**",
+                                "/api/series",
+                                "/api/series/**",
                                 "/api/coupon/**",
                                 "/api/productVariant/productId/**"
                         ).permitAll()

@@ -224,9 +224,7 @@ public class ProductServiceImpl implements ProductService {
         List<Product> products = productRepository.findBySeriesId(seriesId);
 
         if (products.isEmpty()) {
-            throw new ResourceNotFoundException(
-                    "No Product Found For This Series"
-            );
+            return List.of();
         }
 
         return products.stream()
